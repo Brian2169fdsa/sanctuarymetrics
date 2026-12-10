@@ -3,6 +3,1364 @@
    portal's daily values summed into full Monday-Sunday weeks.
    Reviews are carried as counts only (no reviewer names, no review text).            */
 var BIZIQ_PORTAL = {
+ "keywords": [
+  {
+   "keyword": "detox center 85020",
+   "cells": [
+    "1",
+    "-",
+    "1",
+    "-",
+    "1",
+    "-",
+    "4",
+    "-3"
+   ]
+  },
+  {
+   "keyword": "gong therapy 85020",
+   "cells": [
+    "1",
+    "-",
+    "1/5",
+    "-",
+    "-",
+    "-",
+    "13",
+    "-2"
+   ]
+  },
+  {
+   "keyword": "inpatient recovery program 85020",
+   "cells": [
+    "1",
+    "-",
+    "1",
+    "-",
+    "3",
+    "-",
+    "2",
+    "+1"
+   ]
+  },
+  {
+   "keyword": "Sanctuary Recovery Centers Phoenix AZ",
+   "cells": [
+    "1",
+    "-",
+    "1",
+    "-",
+    "-",
+    "-",
+    "1",
+    "-"
+   ]
+  },
+  {
+   "keyword": "Sanctuary Recovery Centers 85020",
+   "cells": [
+    "1 (also 2,4,8,9,13,16,19,21,28,31,46)",
+    "-",
+    "1 (also 2,4,7,...46)",
+    "-",
+    "-",
+    "-",
+    "3",
+    "-2"
+   ]
+  },
+  {
+   "keyword": "addiction treatment 85020",
+   "cells": [
+    "1/42",
+    "-/-18",
+    "1/43",
+    "-/+1",
+    "2",
+    "+1",
+    "2",
+    "-"
+   ]
+  },
+  {
+   "keyword": "gong therapy Phoenix AZ",
+   "cells": [
+    "4",
+    "-",
+    "4",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "keyword": "reentry program 85020",
+   "cells": [
+    "6",
+    "-",
+    "1",
+    "+4",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "keyword": "restorative yoga 85020",
+   "cells": [
+    "6",
+    "-",
+    "6",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "keyword": "partial hospitalization program 85020",
+   "cells": [
+    "7",
+    "-1",
+    "7",
+    "-1",
+    "-",
+    "-",
+    "5",
+    "-1"
+   ]
+  },
+  {
+   "keyword": "sober living 85020",
+   "cells": [
+    "8/43",
+    "+6",
+    "2/46",
+    "-/-30",
+    "-",
+    "-",
+    "10",
+    "-"
+   ]
+  },
+  {
+   "keyword": "restorative yoga Phoenix AZ",
+   "cells": [
+    "9",
+    "-2",
+    "6",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "keyword": "alcohol addiction 85020",
+   "cells": [
+    "12",
+    "-2",
+    "-",
+    "-",
+    "2",
+    "-",
+    "2",
+    "-"
+   ]
+  },
+  {
+   "keyword": "partial hospitalization program Phoenix AZ",
+   "cells": [
+    "12",
+    "-",
+    "12",
+    "-",
+    "3",
+    "-",
+    "2",
+    "+1"
+   ]
+  },
+  {
+   "keyword": "group counseling 85020",
+   "cells": [
+    "13",
+    "-10",
+    "15",
+    "-8",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "keyword": "medication management 85020",
+   "cells": [
+    "16",
+    "-",
+    "34",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "keyword": "rehab center 85020",
+   "cells": [
+    "16",
+    "+1",
+    "16",
+    "-",
+    "2",
+    "-",
+    "5",
+    "-2"
+   ]
+  },
+  {
+   "keyword": "reentry program Phoenix AZ",
+   "cells": [
+    "18",
+    "+19",
+    "19",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "keyword": "group counseling Phoenix AZ",
+   "cells": [
+    "20",
+    "+4",
+    "24",
+    "-6",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "keyword": "adolescent mental health program Phoenix AZ",
+   "cells": [
+    "21",
+    "+1",
+    "4/23",
+    "-",
+    "-",
+    "-",
+    "16",
+    "-1"
+   ]
+  },
+  {
+   "keyword": "inpatient recovery program Phoenix AZ",
+   "cells": [
+    "25",
+    "-5",
+    "23",
+    "-",
+    "3",
+    "-",
+    "3",
+    "-"
+   ]
+  },
+  {
+   "keyword": "medication management Phoenix AZ",
+   "cells": [
+    "27",
+    "+1",
+    "28",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "keyword": "detox center Phoenix AZ",
+   "cells": [
+    "28",
+    "-3",
+    "29",
+    "-4",
+    "-",
+    "-",
+    "5",
+    "-"
+   ]
+  },
+  {
+   "keyword": "dialectical behavior therapy Phoenix AZ",
+   "cells": [
+    "30",
+    "+5",
+    "27",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "keyword": "DBT therapy Phoenix AZ",
+   "cells": [
+    "31",
+    "-",
+    "32",
+    "-1",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "keyword": "rehab center Phoenix AZ",
+   "cells": [
+    "31",
+    "-9",
+    "25",
+    "+2",
+    "-",
+    "-",
+    "5",
+    "+10"
+   ]
+  },
+  {
+   "keyword": "addiction treatment Phoenix AZ",
+   "cells": [
+    "33",
+    "-",
+    "34",
+    "-4",
+    "3",
+    "-",
+    "3",
+    "+2"
+   ]
+  },
+  {
+   "keyword": "sober living home Phoenix AZ",
+   "cells": [
+    "35",
+    "-1",
+    "32",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "keyword": "intensive outpatient program Phoenix AZ",
+   "cells": [
+    "37",
+    "-2",
+    "30",
+    "-",
+    "-",
+    "-",
+    "3",
+    "-"
+   ]
+  },
+  {
+   "keyword": "intensive outpatient program 85020",
+   "cells": [
+    "39",
+    "-",
+    "39",
+    "-",
+    "3",
+    "-",
+    "3",
+    "-"
+   ]
+  },
+  {
+   "keyword": "sober living Phoenix AZ",
+   "cells": [
+    "39",
+    "-6",
+    "34",
+    "+1",
+    "-",
+    "-",
+    "18",
+    "+2"
+   ]
+  },
+  {
+   "keyword": "adolescent mental health program 85020",
+   "cells": [
+    "-",
+    "-",
+    "3",
+    "-",
+    "-",
+    "-",
+    "15",
+    "-"
+   ]
+  },
+  {
+   "keyword": "alcohol addiction Phoenix AZ",
+   "cells": [
+    "-",
+    "-",
+    "44",
+    "+3",
+    "3",
+    "-",
+    "3",
+    "-"
+   ]
+  },
+  {
+   "keyword": "cognitive processing therapy 85020",
+   "cells": [
+    "-",
+    "-",
+    "24",
+    "+2",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "keyword": "DBT therapy 85020",
+   "cells": [
+    "-",
+    "-",
+    "19",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "keyword": "dialectical behavior therapy 85020",
+   "cells": [
+    "-",
+    "-",
+    "8",
+    "+2",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "keyword": "sober living home 85020",
+   "cells": [
+    "-",
+    "-",
+    "23",
+    "+8",
+    "-",
+    "-",
+    "20",
+    "-"
+   ]
+  },
+  {
+   "keyword": "trauma counseling 85020",
+   "cells": [
+    "-",
+    "-",
+    "7",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+   ]
+  }
+ ],
+ "keywordsNotRanked": [
+  "cognitive processing therapy Phoenix AZ",
+  "counseling 85020",
+  "counseling Phoenix AZ",
+  "mental health counseling 85020",
+  "mental health counseling Phoenix AZ",
+  "mental health services 85020",
+  "mental health services Phoenix AZ",
+  "trauma counseling Phoenix AZ"
+ ],
+ "positionHistory": [
+  {
+   "date": "Oct 14",
+   "partial": false,
+   "counts": [
+    6,
+    27,
+    5,
+    11,
+    13,
+    86
+   ]
+  },
+  {
+   "date": "Oct 21",
+   "partial": false,
+   "counts": [
+    6,
+    25,
+    8,
+    11,
+    14,
+    85
+   ]
+  },
+  {
+   "date": "Oct 28",
+   "partial": false,
+   "counts": [
+    6,
+    24,
+    9,
+    9,
+    22,
+    87
+   ]
+  },
+  {
+   "date": "Nov 4",
+   "partial": false,
+   "counts": [
+    6,
+    30,
+    9,
+    17,
+    30,
+    79
+   ]
+  },
+  {
+   "date": "Nov 8",
+   "partial": true,
+   "counts": [
+    0,
+    6,
+    2,
+    5,
+    0,
+    2
+   ]
+  },
+  {
+   "date": "Nov 11",
+   "partial": false,
+   "counts": [
+    6,
+    31,
+    6,
+    6,
+    7,
+    97
+   ]
+  },
+  {
+   "date": "Nov 18",
+   "partial": false,
+   "counts": [
+    6,
+    30,
+    4,
+    9,
+    7,
+    95
+   ]
+  },
+  {
+   "date": "Nov 25",
+   "partial": false,
+   "counts": [
+    6,
+    30,
+    8,
+    12,
+    21,
+    85
+   ]
+  },
+  {
+   "date": "Dec 2",
+   "partial": false,
+   "counts": [
+    7,
+    28,
+    8,
+    16,
+    24,
+    79
+   ]
+  },
+  {
+   "date": "Dec 8",
+   "partial": true,
+   "counts": [
+    0,
+    4,
+    5,
+    8,
+    0,
+    2
+   ]
+  },
+  {
+   "date": "Dec 9",
+   "partial": false,
+   "counts": [
+    5,
+    31,
+    7,
+    15,
+    20,
+    84
+   ]
+  }
+ ],
+ "listingsLive": [
+  [
+   "8COUPONS",
+   "Deals & Coupons",
+   "Medium",
+   "50"
+  ],
+  [
+   "APPLE",
+   "News / Content Site",
+   "Low",
+   "99"
+  ],
+  [
+   "APPLE (Siri)",
+   "News / Content Site",
+   "Low",
+   "99"
+  ],
+  [
+   "AROUNDME",
+   "N/A",
+   "N/A",
+   ""
+  ],
+  [
+   "BING",
+   "News / Content Site",
+   "Very High",
+   "93"
+  ],
+  [
+   "BROWNBOOKNET",
+   "General Directory",
+   "High",
+   "66"
+  ],
+  [
+   "CHAMBEROFCOMMERCECOM",
+   "General Directory",
+   "Very High",
+   "60"
+  ],
+  [
+   "CITYSQUARES",
+   "General Directory",
+   "Medium",
+   "51"
+  ],
+  [
+   "CYLEX",
+   "General Directory",
+   "High",
+   "49"
+  ],
+  [
+   "CYLEX (Find Open)",
+   "General Directory",
+   "High",
+   "49"
+  ],
+  [
+   "CYLEX (Firmania)",
+   "General Directory",
+   "High",
+   "49"
+  ],
+  [
+   "EZLOCAL",
+   "General Directory",
+   "High",
+   "55"
+  ],
+  [
+   "GOLOCAL247",
+   "General Directory",
+   "High",
+   "45"
+  ],
+  [
+   "HERE",
+   "N/A",
+   "N/A",
+   ""
+  ],
+  [
+   "HOTFROG",
+   "General Directory",
+   "High",
+   "58"
+  ],
+  [
+   "IBEGIN",
+   "General Directory",
+   "High",
+   "51"
+  ],
+  [
+   "IGLOBAL",
+   "General Directory",
+   "Low",
+   "43"
+  ],
+  [
+   "MAPQUEST",
+   "General Directory",
+   "Very High",
+   "88"
+  ],
+  [
+   "MAPSTR",
+   "Unknown",
+   "Unknown",
+   "55"
+  ],
+  [
+   "MERCHANTCIRCLE",
+   "General Directory",
+   "High",
+   "78"
+  ],
+  [
+   "MYLOCALSERVICES",
+   "General Directory",
+   "Low",
+   "33"
+  ],
+  [
+   "NAVMII",
+   "Unknown",
+   "Unknown",
+   "51"
+  ],
+  [
+   "NEXTDOOR",
+   "Unknown",
+   "Unknown",
+   "82"
+  ],
+  [
+   "OPENDI",
+   "General Directory",
+   "Medium",
+   "44"
+  ],
+  [
+   "PITNEYBOWES",
+   "Unknown",
+   "Unknown",
+   "65"
+  ],
+  [
+   "SHOWMELOCAL",
+   "General Directory",
+   "High",
+   "53"
+  ],
+  [
+   "SOLEO",
+   "N/A",
+   "N/A",
+   ""
+  ],
+  [
+   "TELLOWS",
+   "Phone Directory",
+   "Low",
+   "32"
+  ],
+  [
+   "TOMTOM",
+   "General Directory",
+   "High",
+   "83"
+  ],
+  [
+   "TUPALO",
+   "General Directory",
+   "Medium",
+   "41"
+  ],
+  [
+   "UBER",
+   "N/A",
+   "N/A",
+   ""
+  ],
+  [
+   "UBER (Uber Freight)",
+   "N/A",
+   "N/A",
+   ""
+  ],
+  [
+   "USCITYNET",
+   "General Directory",
+   "Medium",
+   "43"
+  ],
+  [
+   "WHERETO",
+   "Unknown",
+   "Unknown",
+   "48"
+  ],
+  [
+   "YAHOO",
+   "N/A",
+   "N/A",
+   ""
+  ],
+  [
+   "YELLOWPAGESGOESGREEN",
+   "N/A",
+   "N/A",
+   ""
+  ],
+  [
+   "YPCOM",
+   "N/A",
+   "N/A",
+   ""
+  ],
+  [
+   "YPCOM (DexKnows)",
+   "N/A",
+   "N/A",
+   ""
+  ],
+  [
+   "YPCOM (Superpages)",
+   "N/A",
+   "N/A",
+   ""
+  ],
+  [
+   "ZIPLOCALONLINE",
+   "N/A",
+   "N/A",
+   ""
+  ]
+ ],
+ "listingsSubmissions": [
+  [
+   "bizhwy.com",
+   "General Directory",
+   "Medium",
+   "37",
+   "Submitted/Published"
+  ],
+  [
+   "here.com",
+   "Mapping Service",
+   "Very High",
+   "85",
+   "Submitted/Published"
+  ],
+  [
+   "aroundme.com",
+   "News / Content Site",
+   "Medium",
+   "95",
+   "Submitted/Published"
+  ],
+  [
+   "tomtom.com",
+   "General Directory",
+   "High",
+   "83",
+   "Submitted/Published"
+  ],
+  [
+   "wheretoapp.com",
+   "Unknown",
+   "Unknown",
+   "48",
+   "Submitted/Published"
+  ],
+  [
+   "nextdoor.com",
+   "Unknown",
+   "Unknown",
+   "82",
+   "Yext Error"
+  ],
+  [
+   "waze.com",
+   "Unknown",
+   "Unknown",
+   "92",
+   "Suppressed"
+  ],
+  [
+   "navmii.com",
+   "Unknown",
+   "Unknown",
+   "51",
+   "Submitted/Published"
+  ],
+  [
+   "yandex.com",
+   "Unknown",
+   "Unknown",
+   "94",
+   "Suppressed"
+  ],
+  [
+   "mapstr.com",
+   "Unknown",
+   "Unknown",
+   "55",
+   "Submitted/Published"
+  ],
+  [
+   "tellows.com",
+   "Phone Directory",
+   "Low",
+   "32",
+   "Submitted/Published"
+  ],
+  [
+   "phoenix.bizlistusa.com",
+   "N/A",
+   "N/A",
+   "",
+   "Submitted/Published"
+  ],
+  [
+   "phoenix.businesslistus.com",
+   "N/A",
+   "N/A",
+   "",
+   "Submitted/Published"
+  ],
+  [
+   "maricopacounty.businesslistus.com",
+   "N/A",
+   "N/A",
+   "",
+   "Submitted/Published"
+  ],
+  [
+   "mesa.businesslistus.com",
+   "N/A",
+   "N/A",
+   "",
+   "Submitted/Published"
+  ],
+  [
+   "gilbert.businesslistus.com",
+   "N/A",
+   "N/A",
+   "",
+   "Submitted/Published"
+  ],
+  [
+   "pitneybowes.com",
+   "Unknown",
+   "Unknown",
+   "65",
+   "Submitted/Published"
+  ],
+  [
+   "Soleo",
+   "N/A",
+   "N/A",
+   "",
+   "Submitted/Published"
+  ],
+  [
+   "scottsdale.businesslistus.com",
+   "N/A",
+   "N/A",
+   "",
+   "Submitted/Published"
+  ],
+  [
+   "tempe.businesslistus.com",
+   "N/A",
+   "N/A",
+   "",
+   "Submitted/Published"
+  ],
+  [
+   "chandler.businesslistus.com",
+   "N/A",
+   "N/A",
+   "",
+   "Submitted/Published"
+  ],
+  [
+   "glendale.bizlistusa.com",
+   "N/A",
+   "N/A",
+   "",
+   "Submitted/Published"
+  ]
+ ],
+ "listingsOther": [
+  [
+   "birdeye.com",
+   "Brand Site",
+   "Medium",
+   "56"
+  ],
+  [
+   "bizhwy.com",
+   "General Directory",
+   "Medium",
+   "37"
+  ],
+  [
+   "youtube.com",
+   "Video Content Site",
+   "Very High",
+   "100"
+  ],
+  [
+   "linkedin.com",
+   "Social Network",
+   "Very High",
+   "99"
+  ],
+  [
+   "here.com",
+   "Mapping Service",
+   "Very High",
+   "85"
+  ],
+  [
+   "guildquality.com",
+   "Niche Directory",
+   "Medium",
+   "52"
+  ],
+  [
+   "aroundme.com",
+   "News / Content Site",
+   "Medium",
+   "95"
+  ],
+  [
+   "us.com",
+   "News / Content Site",
+   "Low",
+   "83"
+  ],
+  [
+   "simplyhired.com",
+   "News / Content Site",
+   "Medium",
+   "75"
+  ],
+  [
+   "tomtom.com",
+   "General Directory",
+   "High",
+   "83"
+  ],
+  [
+   "wheretoapp.com",
+   "Unknown",
+   "Unknown",
+   "48"
+  ],
+  [
+   "nextdoor.com",
+   "Unknown",
+   "Unknown",
+   "82"
+  ],
+  [
+   "rehab.com",
+   "Unknown",
+   "Unknown",
+   "45"
+  ],
+  [
+   "drugabuse.com",
+   "Unknown",
+   "Unknown",
+   "70"
+  ],
+  [
+   "treatmentcentersdirectory.com",
+   "Niche Directory",
+   "Medium",
+   "28"
+  ],
+  [
+   "storeboard.com",
+   "General Directory",
+   "High",
+   "71"
+  ],
+  [
+   "betteraddictioncare.com",
+   "Unknown",
+   "Unknown",
+   "37"
+  ],
+  [
+   "rehabs.com",
+   "Unknown",
+   "Unknown",
+   "68"
+  ],
+  [
+   "rehabs.org",
+   "Unknown",
+   "Unknown",
+   "37"
+  ],
+  [
+   "addictions.com",
+   "Unknown",
+   "Unknown",
+   "60"
+  ],
+  [
+   "waze.com",
+   "Unknown",
+   "Unknown",
+   "92"
+  ],
+  [
+   "lensa.com",
+   "Unknown",
+   "Unknown",
+   "71"
+  ],
+  [
+   "navmii.com",
+   "Unknown",
+   "Unknown",
+   "51"
+  ],
+  [
+   "cityof.com",
+   "General Directory",
+   "Medium",
+   "48"
+  ],
+  [
+   "yandex.com",
+   "Unknown",
+   "Unknown",
+   "94"
+  ],
+  [
+   "treatmentangel.com",
+   "Unknown",
+   "Unknown",
+   "16"
+  ],
+  [
+   "sanctuarysoberliving.com",
+   "Unknown",
+   "Unknown",
+   "11"
+  ],
+  [
+   "addictionresource.net",
+   "Unknown",
+   "Unknown",
+   "48"
+  ],
+  [
+   "bing.com",
+   "News / Content Site",
+   "Very High",
+   "93"
+  ],
+  [
+   "mapstr.com",
+   "Unknown",
+   "Unknown",
+   "55"
+  ],
+  [
+   "bebee.com",
+   "Unknown",
+   "Unknown",
+   "67"
+  ],
+  [
+   "data-axle.com",
+   "General Directory",
+   "Low",
+   "49"
+  ],
+  [
+   "talent.com",
+   "Unknown",
+   "Unknown",
+   "72"
+  ],
+  [
+   "tellows.com",
+   "Phone Directory",
+   "Low",
+   "32"
+  ],
+  [
+   "addictionresource.com",
+   "Unknown",
+   "Unknown",
+   "53"
+  ],
+  [
+   "recovered.org",
+   "Unknown",
+   "Unknown",
+   "69"
+  ],
+  [
+   "jobget.com",
+   "Unknown",
+   "Unknown",
+   "35"
+  ],
+  [
+   "mentalhealthproviders.org",
+   "Unknown",
+   "Unknown",
+   "30"
+  ],
+  [
+   "recovery.com",
+   "Unknown",
+   "Unknown",
+   "61"
+  ],
+  [
+   "alcohol.org",
+   "Unknown",
+   "Unknown",
+   "62"
+  ],
+  [
+   "maps.apple.com",
+   "General Directory",
+   "Very High",
+   "99"
+  ],
+  [
+   "abtrs.com",
+   "Unknown",
+   "Unknown",
+   "33"
+  ],
+  [
+   "detox.com",
+   "Unknown",
+   "Unknown",
+   "35"
+  ],
+  [
+   "accreditedrehabs.com",
+   "Unknown",
+   "Unknown",
+   "10"
+  ],
+  [
+   "alcoholrehabus.org",
+   "Unknown",
+   "Unknown",
+   "11"
+  ],
+  [
+   "arrowheadlodgerecovery.com",
+   "Unknown",
+   "Unknown",
+   "30"
+  ],
+  [
+   "vaia.com",
+   "Unknown",
+   "Unknown",
+   "37"
+  ],
+  [
+   "isolvedhire.com",
+   "Unknown",
+   "Unknown",
+   "50"
+  ],
+  [
+   "rehabseekers.com",
+   "Unknown",
+   "Unknown",
+   "33"
+  ],
+  [
+   "inpatientmentalhealthfinder.com",
+   "Unknown",
+   "Unknown",
+   "10"
+  ],
+  [
+   "choosehelp.com",
+   "Unknown",
+   "Unknown",
+   "50"
+  ],
+  [
+   "jobleads.com",
+   "Unknown",
+   "Unknown",
+   "47"
+  ],
+  [
+   "newfreedomaz.com",
+   "Unknown",
+   "Unknown",
+   "20"
+  ]
+ ],
  "contentCompleted": [
   {
    "date": "2026-11-09",
