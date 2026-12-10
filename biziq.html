@@ -127,6 +127,7 @@ function page() {
         card('Google reviews by rating', vbar(stars, COLOR, W), rep.total + ' Google reviews, average ' + rep.rating + '.') +
       '</div>' +
       more_link('listings', 'See every directory that lists us →') +
+      more_link('reviews', 'See the Google reviews in detail →') +
       card('Google reviews by year posted', vbar(years, COLOR, chartW(false)), fmt(rep.byYear['2026']) + ' reviews so far in 2026.') +
     '</section>' + more();
 }
@@ -174,7 +175,7 @@ function more() {
         card('Scores out of 100', hbar(health, { W: W, color: COLOR }), 'Google\'s page scoring as shown in the BizIQ portal.') +
         card('Links and authority', table(['Measure', 'Value'], [['Domain authority (out of 100)', fmt(H.domain_authority)],
           ['Links to the site', fmt(H.link_count)], ['Sites linking to us', fmt(H.linking_domains)]])) +
-      '</div>' +
+      '</div>' + more_link('website', 'See website traffic, sources and top pages →') +
     '</section>' +
 
     '<section>' + sechead('Open items to raise with BizIQ', COLOR, 'each one is shown in the portal as of Dec 10, 2026', '') +
@@ -426,9 +427,124 @@ function listingsPage() {
       card('', table(head, rowsOf(P.listingsOther)), 'Domain authority is a 0–100 score of how strong the directory\'s own site is.') +
     '</section>' + back();
 }
+/* ── detail views: website traffic and Google reviews ────────────────── */
+function share(n, total) { return r1(n / total * 100) + '%'; }
+function websitePage() {
+  var A = P.analytics, W = chartW(true), sm = P.siteSessionsByMonth, mk = Object.keys(sm);
+  var SRC = { organic_search: 'Organic search', direct: 'Direct', referral: 'Referral', organic_social: 'Organic social',
+              unassigned: 'Unassigned', ai_assistant: 'AI assistant', paid_search: 'Paid search' };
+  var srcTotal = 0, srcPts = Object.keys(A.sources).map(function (k) { srcTotal += A.sources[k]; return { label: SRC[k] || k, value: A.sources[k] }; });
+  var DEV = { desktop: 'Desktop', mobile: 'Mobile', tablet: 'Tablet', smart_tv: 'Smart TV' };
+  var devTotal = 0, devPts = Object.keys(A.devices).map(function (k) { devTotal += A.devices[k]; return { label: DEV[k] || k, value: A.devices[k] }; });
+  var cityPts = A.cities.map(function (c) { return { label: c[0], value: c[1] }; });
+  var monthPts = mk.map(function (m) { return { label: mon(m), value: sm[m] }; });
+  var peak = mk[1], lastM = mk[mk.length - 1];
+  var pages = A.pages.map(function (p) { return [esc(p[0] === '/' ? '/ (home page)' : p[0]), fmt(p[2]), fmt(p[1])]; });
+  var refs = A.referrals.map(function (r) { return [esc(r[0]), fmt(r[1])]; });
+  var thanks = null; A.pages.forEach(function (p) { if (p[0] === '/thank-you') { thanks = p[2]; } });
+
+  return '<section>' +
+      '<div class="eyebrow">BizIQ · website analytics</div>' +
+      '<h2 style="font-size:26px;margin:6px 0 0">Website traffic</h2>' +
+      '<p class="lead">Google Analytics for sanctuaryrecoverycenters.com, as BizIQ\'s portal shows it for <b>' + esc(A.range) + '</b>. ' +
+        'This counts every visit to the site, not only the ones that came from the Google profile.</p>' +
+      kpis([
+        { lab: 'Sessions', num: fmt(A.sessions), note: 'visits in the 30 days' },
+        { lab: 'Unique users', num: fmt(A.users), note: 'separate people' },
+        { lab: 'Pageviews', num: fmt(A.pageviews), note: A.pagesPerSession + ' pages per session' },
+        { lab: 'Average time on site', num: A.avgTime.replace(/^00:0?/, ''), note: 'minutes:seconds' },
+        { lab: 'Bounce rate', num: A.bounce + '%', note: 'left after one page' },
+        { lab: 'Came from search', num: share(A.sources.organic_search, srcTotal), note: fmt(A.sources.organic_search) + ' of ' + fmt(srcTotal) + ' by source' }
+      ], 3) +
+    '</section>' +
+
+    '<section>' + sechead('Sessions by month', COLOR, 'source: BizIQ portal, Google Analytics', mon(mk[0]) + ' – ' + mon(lastM) + ' 2026') +
+      card('Website sessions per month', vbar(monthPts, COLOR, chartW(false)),
+        'Tracking began partway through June. Sessions were ' + fmt(sm[peak]) + ' in ' + mon(peak) + ' and ' + fmt(sm[lastM]) + ' in ' + mon(lastM) +
+        ', down ' + r1(Math.abs(pct(sm[lastM], sm[peak]))) + '%.') +
+    '</section>' +
+
+    '<section>' + sechead('Where visitors come from', COLOR, 'source: BizIQ portal, Google Analytics', A.range) +
+      '<div class="grid2">' +
+        card('Traffic by source', hbar(srcPts, { W: W, color: COLOR }), 'Last 30 days. ' + fmt(A.sources.ai_assistant) + ' visits came from AI assistants.') +
+        card('Top cities', hbar(cityPts, { W: W, color: COLOR }), 'Pageviews over the last 90 days.') +
+      '</div><div class="grid2">' +
+        card('Devices', hbar(devPts, { W: W, color: COLOR }), 'Pageviews over the last year. Mobile is ' + share(A.devices.mobile, devTotal) + '.') +
+        card('Top referring sites', table(['Source', 'Count'], refs), 'As listed in the portal\'s referral chart; the site\'s own domain is its largest entry.') +
+      '</div>' +
+    '</section>' +
+
+    '<section>' + sechead('Most visited pages', COLOR, 'top ' + A.pages.length + ' of ' + A.pagesListed + ' pages listed in the portal', A.range) +
+      card('', table(['Page', 'Sessions', 'New users'], pages),
+        thanks === null ? '' : 'The /thank-you page had ' + fmt(thanks) + ' sessions; if that page is only shown after a form is sent, it is a rough count of forms sent.') +
+    '</section>' + back();
+}
+function reviewsPage() {
+  var rep = P.reputation, D = P.reviewsDetail, W = chartW(true);
+  var years = Object.keys(D.byYearStar).sort(), run = 0;
+  var cumPts = years.map(function (y) { run += rep.byYear[y]; return { label: y, value: run }; });
+  var y26 = D.byYearStar['2026'] || {};
+  var monthPts = [];
+  for (var m = 1; m <= 12; m++) {
+    var key = '2026-' + (m < 10 ? '0' : '') + m;
+    monthPts.push({ label: MON[m - 1], value: D.byMonth2026[key] || 0 });
+  }
+  var stars = ['5', '4', '3', '2', '1'];
+  var starPts = stars.map(function (s) { return { label: s + ' star', value: rep.byStar[s] || 0 }; });
+  var rows = years.slice().reverse().map(function (y) {
+    var r = [y];
+    stars.forEach(function (s) { r.push(fmt(D.byYearStar[y][s] || 0)); });
+    r.push(fmt(rep.byYear[y]));
+    return r;
+  });
+  var low = D.low.map(function (l) { return [day(l.date) + ', ' + l.date.slice(0, 4), l.stars + (l.stars === 1 ? ' star' : ' stars')]; });
+  var five = rep.byStar['5'] || 0;
+
+  return '<section>' +
+      '<div class="eyebrow">BizIQ · reputation</div>' +
+      '<h2 style="font-size:26px;margin:6px 0 0">Google reviews</h2>' +
+      '<p class="lead">Every review BizIQ tracks is on Google: <b>' + rep.total + ' reviews</b> with an average of <b>' + rep.rating +
+        '</b>, as of <b>Dec 10, 2026</b>. This page shows counts and dates only; reviewer names and review text are left out.</p>' +
+      kpis([
+        { lab: 'Average rating', num: String(rep.rating), note: 'out of 5 · all time' },
+        { lab: 'Total reviews', num: fmt(rep.total), note: share(five, rep.total) + ' are five-star' },
+        { lab: 'Reviews in 2026', num: fmt(rep.byYear['2026']), note: fmt(y26['5'] || 0) + ' five-star · ' + fmt(y26['1'] || 0) + ' one-star' },
+        { lab: 'One- and two-star reviews', num: fmt(D.low.length), note: 'all time · dates listed below' }
+      ], 4) +
+    '</section>' +
+
+    '<section>' + sechead('Reviews over time', COLOR, 'source: BizIQ portal, Reputation', years[0] + ' – Dec 10, 2026') +
+      '<div class="grid2">' +
+        card('Total reviews at each year end', trend(cumPts, COLOR, W), '2026 is the total so far.') +
+        card('New reviews each month, 2026', vbar(monthPts, COLOR, W), 'BizIQ started May 18. December is the month so far.') +
+      '</div>' +
+    '</section>' +
+
+    '<section>' + sechead('Ratings', COLOR, 'source: BizIQ portal, Reputation', 'as of Dec 10, 2026') +
+      '<div class="grid2">' +
+        card('Reviews by rating', vbar(starPts, COLOR, W)) +
+        card('Reviews by year and rating', table(['Year', '5 star', '4 star', '3 star', '2 star', '1 star', 'Total'], rows)) +
+      '</div>' +
+    '</section>' +
+
+    '<section>' + sechead('Low ratings to check', COLOR, 'one- and two-star reviews, newest first', '') +
+      card('', table(['Date posted', 'Rating'], low),
+        'Ask BizIQ whether each of these has a response posted; the portal offers response templates for negative reviews.') +
+    '</section>' +
+
+    '<section>' + sechead('Other reputation tools in the portal', COLOR, 'status as of Dec 10, 2026', '') +
+      card('', table(['Tool', 'Status'], [
+        ['New-review email alerts', { tag: 'hi', text: 'On' }],
+        ['Private feedback form', { tag: 'eq', text: 'No responses yet' }],
+        ['Website review system', { tag: 'lo', text: 'Not connected' }]
+      ])) +
+    '</section>' + back();
+}
 var EXTRA = [
   { id: 'rankings', label: 'Keyword rankings', fn: rankingsPage },
-  { id: 'listings', label: 'Directory listings', fn: listingsPage }
+  { id: 'listings', label: 'Directory listings', fn: listingsPage },
+  { id: 'website', label: 'Website traffic', fn: websitePage },
+  { id: 'reviews', label: 'Google reviews', fn: reviewsPage }
 ];
 
 function render(view) {
