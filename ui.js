@@ -203,6 +203,7 @@ function pageHeader(titleText, line1, line2, current) {
       '<a href="index.html" data-need="reports"' + (current === 'report' ? ' aria-current="page"' : '') + '>Report</a>' +
       '<a href="compare.html" data-need="reports"' + (current === 'compare' ? ' aria-current="page"' : '') + '>Compare</a>' +
       '<a href="twoweeks.html" data-need="reports"' + (current === 'twoweeks' ? ' aria-current="page"' : '') + '>Two weeks at a glance</a>' +
+      '<a href="biziq.html" data-need="reports"' + (current === 'biziq' ? ' aria-current="page"' : '') + '>BizIQ reports</a>' +
       '<a href="projects.html"' + (current === 'projects' ? ' aria-current="page"' : '') + '><span data-need="reports">Projects</span>' +
         '<span data-need="staff-only">My requests</span></a>' +
       '<a href="social.html"' + (current === 'social' ? ' aria-current="page"' : '') + '>Social media</a>' +
@@ -275,4 +276,34 @@ function pendingExport(plannedWindow, lastWindow) {
          'This channel is being re-pulled. The incoming export will cover <span class="win">' + esc(plannedWindow) + '</span>. ' +
          'The last verified figures are from <span class="win">' + esc(lastWindow) + '</span> and are deliberately NOT ' +
          'carried forward into this period — switch the period selector to see them in their own snapshot.</div>';
+}
+
+/* ── BizIQ campaign report (vendor report — not period-scoped) ───────── */
+function renderBizIQ(B) {
+  B = B || BIZIQ;
+  return '<section>' +
+  '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap">' +
+    '<div>' +
+      '<div class="sechead"><span class="dot" style="background:var(--gold)"></span><h2>' + esc(B.title) + '</h2></div>' +
+      '<p class="sub">' + esc(B.source) + ' &nbsp;·&nbsp; reporting period: <span class="win-chip">' + esc(B.window) + '</span></p>' +
+    '</div>' +
+    '<img src="logo.png" alt="BizIQ — smart local marketing" style="height:44px;width:auto;display:block;flex:0 0 auto">' +
+  '</div>' +
+  '<p class="lead">' + B.intro + '</p>' +
+  card(B.listings.title, table(B.listings.head, B.listings.rows)) +
+  '<h3 style="font-size:15px;margin:18px 0 0;font-family:Inter,sans-serif;font-weight:700;letter-spacing:0">GMB insights</h3>' +
+  kpis(B.gmb, 3) +
+  grid2(
+    '<div class="card"><h3>' + esc(B.rankings.title) + '</h3>' +
+      table(B.rankings.head, B.rankings.rows, { numeric: function () { return false; } }) +
+      '<h3 style="margin-top:16px">' + esc(B.distribution.title) + '</h3>' +
+      table(B.distribution.head, B.distribution.rows) +
+    '</div>',
+    '<div class="card"><h3>' + esc(B.reputation.title) + '</h3>' +
+      table(B.reputation.head, B.reputation.rows) +
+      '<div class="warn">' + B.followUp + '</div>' +
+    '</div>'
+  ) +
+  '<div class="warn">' + B.warn + '</div>' +
+  '</section>';
 }

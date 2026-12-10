@@ -61,7 +61,18 @@ var WINDOWS = {
   siteNov11:     'Oct 29 – Nov 10, 2026',
   liNov11:       'Oct 28 – Nov 9, 2026',
   twLastNov11:   'Oct 29 – Nov 10, 2026',
-  twPriorNov11:  'Oct 16 – 28, 2026'
+  twPriorNov11:  'Oct 16 – 28, 2026',
+  metaNov26:     'Oct 29 – Nov 25, 2026',
+  liNov26:       'Oct 26 – Nov 24, 2026',
+  twLastNov26:   'Nov 12 – 25, 2026',
+  twPriorNov26:  'Oct 29 – Nov 11, 2026',
+  siteNov26_30:  'Oct 27 – Nov 25, 2026',
+  siteDec10_30:  'Nov 10 – Dec 9, 2026',
+  metaDec10:     'Nov 12 – Dec 9, 2026',
+  liDec10:       'Nov 9 – Dec 8, 2026',
+  liNovDec_2wk:  '14-day custom ranges, Oct 28 – Dec 8, 2026',
+  twLastDec10:   'Nov 26 – Dec 9, 2026',
+  twPriorDec10:  'Nov 12 – 25, 2026'
 };
 
 var CHANNEL_META = {
@@ -2935,7 +2946,738 @@ var SNAP_NOV11 = {
   ]
 };
 
+/* ── snapshot: Nov 26, 2026 ───────────────────────────────────────────────
+   Pulled retroactively on Dec 10 (pipeline/pulls/*-2026-11-26.md). Meta's
+   28 days are Oct 29 – Nov 25 and its prior period is Oct 1 – 28, exactly
+   the Oct 29 snapshot. LinkedIn is Oct 26 – Nov 24 and the website
+   (Duda) is Oct 27 – Nov 25. Follower totals are as of Dec 10: neither platform
+   shows a total for a past date.                                         */
+var SNAP_NOV26 = {
+  id: '2026-11-26',
+  label: 'Nov 26 snapshot',
+  reportDate: 'Nov 26, 2026 (pulled Dec 10)',
+  dataLine: 'Facebook &amp; Instagram 10/29–11/25 · Website 10/27–11/25 (14d 11/12–11/25 · 7d 11/19–11/25) · LinkedIn 10/26–11/24',
+  summary: {
+    measured: true,
+    lead: 'The best Facebook month since September, and it came from posting more. Against Oct 1 – 28 (the Oct 29 snapshot ' +
+          'exactly) <b>Facebook views rose 69.2% to 16,760</b> and <b>interactions more than doubled to 454 (▲ 134%)</b>, on ' +
+          '<b>18 posts against 8</b>. Views from followers tripled (▲ 206.4%). The one weak spot is <b>link clicks: 4 (▼ 71.4%)</b>. ' +
+          '<b>LinkedIn impressions rose 78% to 2,553</b> with 1,064 clicks and 111 reactions (▲ 217.1%), though new followers ' +
+          'slowed to 23 (▼ 45.2%). <b>Instagram still has no posts</b> and fell to 230 views (▼ 24.1%). ' +
+          'The <b>website had fewer visits (2,095, ▼ 9%) but more leads: 101 (▲ 14%)</b>, with calls up 31% to 64 and a 4.8% ' +
+          'conversion rate. In the last two weeks calls more than doubled (43 against 18).',
+    kpis: [
+      { lab: 'Facebook views',        num: '16,760', chg: '▲ 69.2%',  dir: 'up',   note: '18 posts (8 the period before)',              w: WINDOWS.metaNov26 },
+      { lab: 'Website leads',         num: '101',    chg: '▲ 14%',    dir: 'up',   note: '64 calls (▲ 31%) · 37 forms · 4.8% conversion', w: WINDOWS.siteNov26_30 },
+      { lab: 'LinkedIn impr.',        num: '2,553',  chg: '▲ 78%',    dir: 'up',   note: '1,064 clicks · 111 reactions (▲ 217.1%)',     w: WINDOWS.liNov26 },
+      { lab: 'Instagram views',       num: '230',    chg: '▼ 24.1%',  dir: 'down', note: '0 posts · 8 follows',                         w: WINDOWS.metaNov26 }
+    ],
+    reach: [
+      { label: 'Facebook views (28d)',       value: 16760, color: '#2C5468', w: WINDOWS.metaNov26 },
+      { label: 'Website visits (30d)',       value: 2095,  color: '#1C9AD6', w: WINDOWS.siteNov26_30 },
+      { label: 'LinkedIn impressions (30d)', value: 2553,  color: '#D98A1F', w: WINDOWS.liNov26 },
+      { label: 'Instagram views (28d)',      value: 230,   color: '#E17F55', w: WINDOWS.metaNov26 }
+    ],
+    reachNote: 'Three different windows: Facebook and Instagram are Meta\'s 28 days (Oct 29 – Nov 25), LinkedIn is 30 days ending ' +
+               'Nov 24 and the website is Oct 27 – Nov 25. The first 13 days of the Meta window are the Nov 11 update.',
+    rollup: {
+      head: ['Channel', 'Reach', 'Engagement', 'Leads / contacts', 'Followers', 'Source window'],
+      rows: [
+        ['Website',   '2,095 visits',      '4.8% conversion rate',        '101 leads (64 calls · 37 forms)',  '—',                     WINDOWS.siteNov26_30],
+        ['Facebook',  '16,760 views',      '454 interactions',            '4 link clicks · 0 conversations',  '2,495 (as of Dec 10)',  WINDOWS.metaNov26],
+        ['Instagram', '230 views',         '2 interactions',              '3 conversations · 0 new contacts', '561 (as of Dec 10)',    WINDOWS.metaNov26],
+        ['LinkedIn',  '2,553 impressions', '1,064 clicks · 111 reactions', '1 comment · 0 reposts',           '1,501 (as of Dec 10)',  WINDOWS.liNov26]
+      ]
+    }
+  },
+  channels: {
+    facebook: {
+      measured: true,
+      source: 'source: Meta Business Suite (Results, Content, Audience) · vs. prior 28 days (Oct 1 – 28) · verified pull Dec 10',
+      window: WINDOWS.metaNov26,
+      kpis: [
+        { lab: 'Views',           num: '16,760', chg: '▲ 69.2%', dir: 'up',   note: 'prior window = the Oct 29 snapshot exactly', w: WINDOWS.metaNov26 },
+        { lab: 'Unique viewers',  num: '4,051',  chg: '▲ 28.3%', dir: 'up',                                                       w: WINDOWS.metaNov26 },
+        { lab: 'Interactions',    num: '454',    chg: '▲ 134%',  dir: 'up',   note: '323 of them on multi-photo posts',           w: WINDOWS.metaNov26 },
+        { lab: 'Link clicks',     num: '4',      chg: '▼ 71.4%', dir: 'down', note: '0.02% of views (computed)',                  w: WINDOWS.metaNov26 },
+        { lab: 'Page visits',     num: '651',    chg: '▲ 6.5%',  dir: 'up',                                                       w: WINDOWS.metaNov26 },
+        { lab: 'Follows',         num: '42',     chg: '▲ 27.3%', dir: 'up',   note: '9 unfollows · net +33 (▲ 37.5%)',            w: WINDOWS.metaNov26 },
+        { lab: 'Posts published', num: '18',     chg: '▲ 125%',  dir: 'up',   note: '17 photo posts · 1 reel',                    w: WINDOWS.metaNov26 },
+        { lab: 'Followers (lifetime)', num: '2,495', note: 'as of Dec 10 — Meta shows no total for Nov 25',                       w: WINDOWS.metaNov26 }
+      ],
+      weekly: {
+        title: 'Weekly views',
+        note: 'Four 7-day weeks from Oct 29, summed from Meta\'s daily values; they add up to 16,760 exactly. Peak days: ' +
+              'Nov 15 (2,027, two posts) · Nov 6 (1,540) · Nov 17 (1,426) · Nov 20 (1,290).',
+        series: [
+          { label: 'Oct 29', value: 1609 }, { label: 'Nov 5', value: 3960 },
+          { label: 'Nov 12', value: 6755 }, { label: 'Nov 19', value: 4436 }
+        ]
+      },
+      formats: {
+        title: 'Views by content format',
+        barX: 150,
+        note: 'Multi-photo posts drew 68% of views (11,335 of 16,760) and 71% of interactions (323 of 454). Meta lists no ' +
+              'Video or Text row this period.',
+        series: [
+          { label: 'Multi-photo', value: 11335 }, { label: 'Photo', value: 4707 },
+          { label: 'Reels', value: 286 }, { label: 'Others', value: 221 }, { label: 'Links', value: 211 }
+        ]
+      },
+      supporting: {
+        title: 'Supporting stats',
+        head: ['Metric', 'Value', 'vs. prior 28d'],
+        rows: [
+          ['Views from followers', '7,227 (43.1%)', '▲ 206.4%'],
+          ['Views from non-followers', '9,533 (56.9%)', '▲ 26.3%'],
+          ['3-second video views', '89', '▼ 42.9%'],
+          ['Watch time', '25m 28s', '▼ 47.5%'],
+          ['Reels views', '286', '▼ 49.1%'],
+          ['Unfollows', '9', 'level'],
+          ['Conversations started', '0', 'level']
+        ]
+      },
+      topPosts: {
+        title: 'Posts published in the window (all 18)',
+        note: 'Post figures are lifetime totals as of the Dec 10 pull. The six most-viewed posts are all event or people posts with several photos.',
+        head: ['Post', 'Date', 'Views', 'Viewers', 'Interactions', 'Shares', 'Link clicks'],
+        rows: [
+          ['"Remembering lives. Supporting families. Standing…"', 'Nov 15', '2,316', '1,339', '44', '5', '—'],
+          ['"Our second post in our PAL Forward story…"', 'Nov 17', '1,654', '844', '40', '1', '—'],
+          ['"Hope moves forward when a community shows up…"', 'Nov 15', '1,611', '841', '29', '1', '—'],
+          ['"Sanctuary Recovery Centers team was proud to join…"', 'Nov 20', '1,339', '733', '32', '3', '—'],
+          ['"Our CEO, Joseph "Joey" Landin, had the honor…"', 'Nov 5', '1,175', '613', '40', '0', '—'],
+          ['"Our third PAL Forward post is about the…"', 'Nov 23', '1,064', '601', '24', '0', '—'],
+          ['"Sanctuary Recovery Centers invites you to Parent…"', 'Nov 6', '918', '526', '15', '<b>12</b>', '3'],
+          ['"Sanctuary Recovery Centers congratulates and thanks…"', 'Nov 6', '658', '353', '18', '0', '—'],
+          ['"The end of the year is coming. Have…"', 'Nov 4', '650', '426', '15', '<b>13</b>', '1'],
+          ['"Supporting those who served starts with showing…"', 'Nov 19', '421', '216', '13', '1', '—'],
+          ['"THIS FRIDAY! Don\'t miss PAL Forward 2026!…"', 'Nov 9', '275', '150', '2', '1', '—'],
+          ['"Okay, let\'s decode the alphabet soup. Residential…"', 'Nov 12', '273', '134', '3', '0', '—'],
+          ['"Let\'s talk about the word "luxury," because it…"', 'Nov 3', '228', '129', '3', '1', '—'],
+          ['"Have commercial insurance? Your plan may cover…"', 'Nov 5', '213', '103', '3', '0', '—'],
+          ['"Two people can walk in with the same…"', 'Nov 23', '170', '94', '2', '0', '—'],
+          ['"One Night. One Community. One Powerful Mission…" (reel)', 'Oct 31', '165', '85', '4', '0', '—'],
+          ['"Healing should fit who you are. We provide…"', 'Nov 17', '148', '78', '3', '1', '—'],
+          ['"To every veteran: thank you. Coming home is…"', 'Nov 11', '120', '60', '1', '0', '—']
+        ]
+      },
+      extra: [
+        {
+          title: 'Two-week comparison (Meta custom ranges)',
+          head: ['Metric', 'Nov 12 – 25', 'Oct 29 – Nov 11', 'Change'],
+          rows: [
+            ['Views', '11,191', '5,569', '▲ 101%'],
+            ['Viewers (unique)', '2,962', '1,545', '▲ 91.7%'],
+            ['Content interactions', '291', '163', '▲ 78.5%'],
+            ['Follows', '30', '12', '▲ 150%'],
+            ['Page visits', '401', '250', '▲ 60.4%'],
+            ['Link clicks', '1', '3', '▼ 66.7%']
+          ],
+          note: 'Views doubled in the second fortnight, which carried the PAL Forward story posts and the Nov 15 remembrance walk.'
+        }
+      ],
+      warn: '<b>Pulled late:</b> this window was pulled on Dec 10, not Nov 26. Window totals are fixed to Oct 29 – Nov 25; ' +
+            'per-post figures and the follower total are as of Dec 10. <b>Window overlap:</b> the first 13 days are the Nov 11 ' +
+            'update and the last 14 are also in the Dec 10 snapshot — they must not be stacked. <b>Time zone:</b> Meta counts days ' +
+            'in Pacific time, one hour behind Arizona from Nov 1.',
+      footnote: 'More posts, and the right kind. Eighteen posts against eight lifted views 69% and interactions 134%, led by ' +
+                'multi-photo event and people posts. Almost none of them carried a link, and link clicks fell to 4.'
+    },
+    website: {
+      measured: true,
+      source: 'sanctuaryrecoverycenters.com · source: Duda Performance dashboard (custom ranges) · vs. previous period of equal length · verified pull Dec 10',
+      window: WINDOWS.siteNov26_30,
+      windowNote: 'The KPI cards are Oct 27 – Nov 25, a Duda custom range — its own window, not the Meta 28 days. The 14-day ' +
+                  '(Nov 12 – 25) and 7-day (Nov 19 – 25) cuts are shown where noted and never blended with the 30-day figures.',
+      kpis: [
+        { lab: 'User visits',      num: '2,095', chg: '▼ 9%',  dir: 'down', note: '1,983 unique users (▼ 10%)',              w: WINDOWS.siteNov26_30 },
+        { lab: 'Page views',       num: '3,875', note: '3,368 unique · 1:37 avg time on page',                              w: WINDOWS.siteNov26_30 },
+        { lab: 'Total leads',      num: '101',   chg: '▲ 14%', dir: 'up',   note: '55 in the last 14 days (▲ 45%)',          w: WINDOWS.siteNov26_30 },
+        { lab: 'Conversion rate',  num: '4.8%',  chg: '▲ 26%', dir: 'up',   note: '7.4% in the last 7 days',                 w: WINDOWS.siteNov26_30 },
+        { lab: 'Click-to-call',    num: '64',    chg: '▲ 31%', dir: 'up',   note: '43 in the 14-day cut (▲ 139%)',           w: WINDOWS.siteNov26_30 },
+        { lab: 'Form submissions', num: '37',    chg: '▼ 7%',  dir: 'down', note: '12 in the 14-day cut (▼ 40%)',            w: WINDOWS.siteNov26_30 },
+        { lab: 'Bounce / exit',    num: '69.32% / 52.57%',                                                                   w: WINDOWS.siteNov26_30 },
+        { lab: 'AI-bot visits',    num: '7,604', chg: '▲ 44%', dir: 'up',   note: '3.6× human visits · kept separate',       w: WINDOWS.siteNov26_30 }
+      ],
+      weekly: {
+        title: 'Weekly visits',
+        note: 'Duda\'s weekly chart values for this range; they add up to 2,095 exactly. Nov 24* covers only Nov 24 – 25.',
+        series: [
+          { label: 'Oct 27', value: 389 }, { label: 'Nov 3', value: 521 }, { label: 'Nov 10', value: 499 },
+          { label: 'Nov 17', value: 470 }, { label: 'Nov 24*', value: 216 }
+        ]
+      },
+      sources: {
+        title: 'Traffic sources by window (visits)',
+        note: 'Three Duda custom ranges: 30-day Oct 27 – Nov 25 · 14-day Nov 12 – 25 · 7-day Nov 19 – 25. Search is down 15% ' +
+              'over 30 days. Duda files Facebook visits under Referral.',
+        head: ['Source', '30d', '14d', '7d'],
+        rows: [
+          ['Direct', '1,304', '601', '285'], ['Search', '697', '304', '162'], ['Referral', '25', '7', '2'],
+          ['AI assistants', '13', '3', '—'], ['Other sources', '56', '24', '10']
+        ]
+      },
+      topPages: {
+        title: 'Top pages — 30 days',
+        note: 'The blog row is all 89 blog posts combined: second for views and bouncing at 86%. Totals: 3,875 views · 69.32% bounce.',
+        head: ['Page', 'Views', 'Unique', 'Avg time', 'Bounce', 'Exit'],
+        rows: [
+          ['/ (home)', '1,420', '1,241', '2:11', '67.00%', '65.21%'],
+          ['blog posts (89 pages)', '383', '367', '1:05', '<b>86.22%</b>', '58.75%'],
+          ['contact', '309', '234', '1:53', '60.56%', '48.22%'],
+          ['about', '115', '108', '1:29', '61.90%', '46.09%'],
+          ['our-team', '111', '90', '2:23', '72.73%', '48.65%'],
+          ['inpatient-recovery-programs', '110', '88', '1:55', '64.00%', '28.18%'],
+          ['the-roadrunner-home', '105', '84', '1:00', '61.54%', '23.81%'],
+          ['rose-garden', '102', '79', '1:47', '54.29%', '38.24%'],
+          ['intensive-outpatient-programs', '82', '67', '2:47', '57.89%', '42.68%'],
+          ['for-patients', '74', '67', '0:51', '50.00%', '48.65%']
+        ]
+      },
+      crawlers: {
+        title: 'AI crawler activity',
+        note: 'Kept deliberately separate from the visit counts above. Bot traffic grew 44% and is now 3.6 times human visits. ' +
+              'Meta\'s indexer became the largest crawler in mid-November.',
+        head: ['Window', 'Bot visits', 'vs. prior', 'Top crawlers (share)'],
+        rows: [
+          ['Oct 27 – Nov 25 (30d)', '7,604', '▲ 44%', 'Meta-WebIndexer 20% · exa.ai 12% · Apple Search 12% · Amazonbot 10% · Bytespider 7%'],
+          ['Nov 12 – 25 (14d)',     '3,788', '▲ 14%', 'Meta-WebIndexer 32% · Apple Search 11% · Amazonbot 9% · exa.ai 8%'],
+          ['Nov 19 – 25 (7d)',      '2,214', '▲ 41%', 'Meta-WebIndexer 38% · Apple Search 9% · Bytespider 8% · Amazonbot 7%']
+        ]
+      },
+      extra: [
+        {
+          title: 'Two-week comparison (Duda 14-day custom ranges)',
+          head: ['Metric', 'Nov 12 – 25', 'Oct 29 – Nov 11', 'Change'],
+          rows: [
+            ['User visits', '939', '1,011', '▼ 7%'],
+            ['Unique users', '888', '955', '▼ 7%'],
+            ['Total leads (calls + forms)', '55', '38', '▲ 45%'],
+            ['Click-to-call', '43', '18', '▲ 139%'],
+            ['Form submissions', '12', '20', '▼ 40%'],
+            ['Conversion rate', '5.9%', '3.8%', '▲ 55%'],
+            ['AI-bot visits (kept separate)', '3,788', '3,333', '▲ 14%']
+          ],
+          note: 'Last 7 days (Nov 19 – 25): 459 visits, 34 leads (▲ 62%), 26 calls, 7.4% conversion.'
+        },
+        {
+          title: 'Devices (visits)',
+          head: ['Device', '30d', '14d', '7d'],
+          rows: [['Desktop', '1,210 (▼ 12%)', '539 (▼ 7%)', '252 (▼ 12%)'], ['Mobile', '869 (▼ 7%)', '389 (▼ 9%)', '202 (▲ 8%)']],
+          note: 'Duda offers no tablet filter, and desktop plus mobile falls a little short of the total (1,210 + 869 vs 2,095).'
+        }
+      ],
+      pending: ['Per-form submission counts (Duda\'s per-form totals do not follow the date range)', 'Tablet split', 'Referrer domains and search keywords'],
+      pendingNote: 'Not available from the Duda views used for this pull. <b>PII/PHI:</b> counts only; no form contents.',
+      footnote: 'Fewer visitors, more of them calling. Visits fell 9% but leads rose 14% to 101, and calls more than doubled in ' +
+                'the second fortnight (43 against 18) — the same two weeks Facebook views doubled. Forms went the other way (12 against 20).'
+    },
+    instagram: {
+      measured: true,
+      source: 'source: Meta Business Suite (Results, Content, Audience, Messaging) · vs. prior 28 days (Oct 1 – 28) · verified pull Dec 10',
+      window: WINDOWS.metaNov26,
+      kpis: [
+        { lab: 'Views',           num: '230', chg: '▼ 24.1%', dir: 'down', note: '174 on Instagram (▼ 3.9%) · 56 via Facebook', w: WINDOWS.metaNov26 },
+        { lab: 'Unique viewers',  num: '30',  chg: '▼ 31.8%', dir: 'down', note: 'Meta "Viewers" (replaces Reach)',            w: WINDOWS.metaNov26 },
+        { lab: 'Interactions',    num: '2',   note: 'level with the period before',                                            w: WINDOWS.metaNov26 },
+        { lab: 'Profile visits',  num: '15',  chg: '▲ 66.7%', dir: 'up',                                                       w: WINDOWS.metaNov26 },
+        { lab: 'Follows',         num: '8',   chg: '▲ 14.3%', dir: 'up',   note: '8 unfollows shown (see note)',               w: WINDOWS.metaNov26 },
+        { lab: 'Followers (lifetime)', num: '561', note: 'as of Dec 10 — Meta shows no total for Nov 25',                      w: WINDOWS.metaNov26 },
+        { lab: 'Posts published', num: '0',   note: 'no posts, reels or stories',                                              w: WINDOWS.metaNov26 },
+        { lab: 'Conversations',   num: '3',   chg: '▲ 50%',   dir: 'up',   note: '100% response rate · 7s response time',      w: WINDOWS.metaNov26 }
+      ],
+      viewSources: {
+        title: 'Supporting stats',
+        head: ['Metric', 'Value', 'vs. prior 28d'],
+        rows: [
+          ['Views on Instagram', '174', '▼ 3.9%'],
+          ['Views via Facebook', '56', '—'],
+          ['Instagram views from followers', '16 (9.2%)', '▲ 45.5%'],
+          ['Instagram views from non-followers', '158 (90.8%)', '▼ 7.1%'],
+          ['Link clicks', '0', '—']
+        ],
+        note: 'Daily Instagram values were not part of this pull, so there is no weekly chart. Meta no longer shows Reach here; ' +
+              'Viewers is reported in its place.'
+      },
+      extra: [
+        {
+          title: 'Two-week comparison (Meta custom ranges)',
+          head: ['Metric', 'Nov 12 – 25', 'Oct 29 – Nov 11', 'Change'],
+          rows: [
+            ['Views (all)', '132', '98', '▲ 34.7%'],
+            ['Views on Instagram', '92', '82', '▲ 12.2%'],
+            ['Viewers (unique)', '10', '20', '▼ 50%'],
+            ['Profile visits', '7', '8', '▼ 12.5%'],
+            ['Follows', '4', '4', '—'],
+            ['Content interactions', '1', '1', '—']
+          ]
+        }
+      ],
+      warn: '<b>Unfollows:</b> Meta shows 8 unfollows for this window and the same 8 for Nov 12 – Dec 9, so that figure may not ' +
+            'follow the date range. Treat it with caution.',
+      footnote: 'Still nothing posted natively. Every view came from older posts and the profile. The inbox, though, was ' +
+                'answered: 3 conversations and a 100% response rate.'
+    },
+    linkedin: {
+      measured: true,
+      source: 'source: LinkedIn Page analytics (Content / Followers / Visitors, custom range) · 100% organic · verified pull Dec 10',
+      showCompetitors: false,
+      window: WINDOWS.liNov26,
+      kpis: [
+        { lab: 'Impressions',    num: '2,553', chg: '▲ 78%',    dir: 'up',   note: '1,365 at the Oct 29 snapshot',                 w: WINDOWS.liNov26 },
+        { lab: 'Clicks',         num: '1,064', note: '211 at the Oct 29 snapshot · 46.1% engagement rate',                        w: WINDOWS.liNov26 },
+        { lab: 'Reactions',      num: '111',   chg: '▲ 217.1%', dir: 'up',   note: '1 comment (▼ 50%) · 0 reposts',                w: WINDOWS.liNov26 },
+        { lab: 'New followers',  num: '+23',   chg: '▼ 45.2%',  dir: 'down', note: '13 of them in the last 14 days (▲ 30%)',       w: WINDOWS.liNov26 }
+      ],
+      weekly: {
+        title: 'Weekly impressions',
+        note: 'Summed from LinkedIn\'s daily values (7-day buckets from Oct 26); adds up to 2,553. Nov 23* is a 2-day partial. ' +
+              'The Nov 16 week also brought 626 of the 1,064 clicks.',
+        series: [
+          { label: 'Oct 26', value: 170 }, { label: 'Nov 2', value: 581 }, { label: 'Nov 9', value: 510 },
+          { label: 'Nov 16', value: 989 }, { label: 'Nov 23*', value: 303 }
+        ]
+      },
+      visitors: {
+        title: 'Engagement &amp; visitors (30d)',
+        head: ['Metric', 'Value'],
+        rows: [
+          ['Members reached (daily figures added up)', '1,228'], ['Clicks', '1,064'], ['Reactions · comments · reposts', '111 · 1 · 0'],
+          ['Engagement rate', '46.1%'], ['Page views (desktop · mobile)', '265 (64 · 201) · ▼ 14%'],
+          ['Unique visitors', '106 (▼ 19.1%)'], ['Custom button clicks', '0'],
+          ['Posts published', '10, plus 1 collaborative post'], ['Page followers', '1,501 (as of Dec 10)']
+        ]
+      },
+      topPosts: {
+        title: 'Posts published in the window (10, plus 1 collaborative)',
+        head: ['Post', 'Posted', 'Impr.', 'Clicks', 'CTR', 'Reactions', 'Reposts', 'Eng. rate'],
+        rows: [
+          ['I just wanted to recognize Sanctuary Recovery and the (collaborative)', 'Nov 8', '821', '—', '—', '23', '0', '—'],
+          ['Our CEO, Joseph "Joey" Landin, had the honor of', 'Nov 6', '635', '331', '52.13%', '28', '2', '56.85%'],
+          ['Sanctuary Recovery Centers team was proud to join families,', 'Nov 20', '601', '177', '29.45%', '34', '0', '35.11%'],
+          ['Our Sanctuary Recovery Centers team was proud to attend', 'Nov 17', '377', '<b>428</b>', '113.53%', '16', '1', '118.04%'],
+          ['Our third PAL Forward post is about the people', 'Nov 23', '298', '102', '34.23%', '12', '0', '38.26%'],
+          ['THIS FRIDAY! Don\'t miss PAL Forward 2026!', 'Nov 9', '246', '2', '0.81%', '11', '1', '5.69%'],
+          ['Our second post in our PAL Forward story brings', 'Nov 17', '218', '223', '102.29%', '9', '0', '106.88%'],
+          ['Supporting those who served starts with showing up.', 'Nov 19', '138', '7', '5.07%', '9', '0', '11.59%'],
+          ['Have commercial insurance? Your plan may cover treatment.', 'Nov 6', '95', '1', '1.05%', '3', '0', '4.21%'],
+          ['The end of the year is coming. Have you', 'Nov 4', '24', '2', '8.33%', '0', '0', '8.33%'],
+          ['Sanctuary Recovery and Graham County Substance Abuse Coalition are partnering', 'Nov 18', '—', '—', '—', '—', '—', '—']
+        ]
+      },
+      extra: [
+        {
+          title: 'Two-week comparison (LinkedIn custom ranges)',
+          head: ['Metric', 'Nov 11 – 24', 'Oct 28 – Nov 10', 'Change'],
+          rows: [
+            ['Impressions', '1,533', '974', '▲ 57.4%'],
+            ['Clicks', '749', '315', '—'],
+            ['Reactions', '74', '35', '▲ 111.4%'],
+            ['Comments', '1', '0', '—'],
+            ['New followers', '13', '10', '▲ 30%'],
+            ['Page views', '107', '132', '▼ 18.9%'],
+            ['Unique visitors', '50', '50', '—']
+          ],
+          note: 'Changes are LinkedIn\'s own; it shows none for clicks.'
+        },
+        {
+          title: 'Page visitors by job function (30d)',
+          head: ['Function', 'Visitors'],
+          rows: [['Business Development', '45 (17%)'], ['Community &amp; Social Services', '45 (17%)'], ['Administrative', '32 (12.1%)'],
+                 ['Operations', '22 (8.3%)'], ['Finance', '21 (7.9%)']]
+        }
+      ],
+      warn: '<b>Clicks:</b> two Nov 17 posts show more clicks than impressions (CTR over 100%). That is how LinkedIn displays ' +
+            'them, and it is why the engagement rate is 46.1%. <b>Collaborative post:</b> the Nov 8 partner post (821 impressions) ' +
+            'does not appear to be counted in the page totals. <b>Reposts:</b> the page total shows 0 while individual posts show 4. ' +
+            '<b>Post figures</b> are lifetime as of Dec 10, and the Nov 18 Graham County post shows no figures at all.',
+      footnote: 'LinkedIn nearly doubled on ten posts. Event and people posts did the work: the Joey Landin post, the Nov 17 ' +
+                'conference post and the Nov 20 walk post brought most of the clicks. New followers slowed to 23.'
+    }
+  },
+  recommendations: [
+    '<b>Keep posting at this pace.</b> Eighteen Facebook posts and ten LinkedIn posts, against eight and three the period ' +
+      'before, lifted Facebook views 69% and LinkedIn impressions 78%.',
+    '<b>Lead with events and people, with several photos.</b> The six most-viewed Facebook posts were all multi-photo event ' +
+      'or people posts, and multi-photo posts drew 71% of all interactions.',
+    '<b>Put a link on every post.</b> 16,760 views produced 4 link clicks. Only two posts recorded any, and they were the ' +
+      'ones that asked for something (PAL Forward sign-up, year-end giving).',
+    '<b>Start Instagram.</b> No posts again. The same photos already going to Facebook can go up as they are.',
+    '<b>Find out why forms fell while calls rose.</b> Calls more than doubled in the last two weeks (43 against 18) but form ' +
+      'submissions dropped from 20 to 12. Test each contact form on a phone and a desktop.',
+    '<b>Fix the blog exit.</b> The 89 blog posts together are the second most-viewed part of the site and 86% of readers leave ' +
+      'at once. Add a clear next step (call, contact form, program page) to the blog template.'
+  ]
+};
+
+/* ── snapshot: Dec 10, 2026 ───────────────────────────────────────────────
+   Verified pulls, Dec 10 (pipeline/pulls/*-2026-12-10.md). Meta's 28 days
+   are Nov 12 – Dec 9 against Oct 15 – Nov 11; LinkedIn is Nov 9 – Dec 8
+   and the website (Duda) is Nov 10 – Dec 9.                              */
+var SNAP_DEC10 = {
+  id: '2026-12-10',
+  label: 'Dec 10 snapshot',
+  reportDate: 'Dec 10, 2026',
+  dataLine: 'Facebook &amp; Instagram 11/12–12/09 · Website 11/10–12/09 (14d 11/26–12/09 · 7d 12/03–12/09) · LinkedIn 11/09–12/08',
+  summary: {
+    measured: true,
+    lead: 'A strong 28 days that cooled in its second half. <b>Facebook views were 16,651 (▲ 61.4%)</b> with <b>426 ' +
+          'interactions (▲ 60.2%)</b>, 718 page visits (▲ 34.5%) and 42 follows (▲ 82.6%) on 15 posts. But the last two weeks ' +
+          'drew <b>5,460 views against 11,191 in the two before (▼ 51.2%)</b>, across Thanksgiving and with fewer event posts. ' +
+          'Link clicks went the other way: 10 in the last two weeks against 1, nearly all from the Dec 5 Christmas post. ' +
+          '<b>LinkedIn impressions were 2,392 (▲ 61.4%)</b> and the page passed <b>1,500 followers</b> (+30, ▲ 30.4%), but its ' +
+          'last two weeks also fell (590 impressions, ▼ 61.5%). <b>Instagram rose to 380 views (▲ 64.5%)</b> with no posts. ' +
+          'The <b>website brought 99 leads (▲ 17%)</b> on 2,105 visits, but it turned too: <b>34 leads in the last two weeks ' +
+          'against 55 (▼ 38%)</b>, with calls down from 43 to 17. The final week recovered to 23 leads.',
+    kpis: [
+      { lab: 'Facebook views',        num: '16,651', chg: '▲ 61.4%', dir: 'up', note: '5,460 in the last 14 days (▼ 51.2%)',       w: WINDOWS.metaDec10 },
+      { lab: 'Website leads',         num: '99',     chg: '▲ 17%',   dir: 'up', note: '34 in the last 14 days (▼ 38%) · 4.7% conversion', w: WINDOWS.siteDec10_30 },
+      { lab: 'LinkedIn impr.',        num: '2,392',  chg: '▲ 61.4%', dir: 'up', note: '+30 new followers (▲ 30.4%) · 1,501 total', w: WINDOWS.liDec10 },
+      { lab: 'Instagram views',       num: '380',    chg: '▲ 64.5%', dir: 'up', note: '0 posts · 3 conversations',                 w: WINDOWS.metaDec10 }
+    ],
+    reach: [
+      { label: 'Facebook views (28d)',       value: 16651, color: '#2C5468', w: WINDOWS.metaDec10 },
+      { label: 'Website visits (30d)',       value: 2105,  color: '#1C9AD6', w: WINDOWS.siteDec10_30 },
+      { label: 'LinkedIn impressions (30d)', value: 2392,  color: '#D98A1F', w: WINDOWS.liDec10 },
+      { label: 'Instagram views (28d)',      value: 380,   color: '#E17F55', w: WINDOWS.metaDec10 }
+    ],
+    reachNote: 'Three different windows: Facebook and Instagram are Meta\'s 28 days (Nov 12 – Dec 9), LinkedIn is 30 days ending ' +
+               'Dec 8 and the website is Nov 10 – Dec 9. This Meta window overlaps the Nov 26 snapshot by two weeks ' +
+               '(Nov 12 – 25); Meta\'s prior period is Oct 15 – Nov 11.',
+    rollup: {
+      head: ['Channel', 'Reach', 'Engagement', 'Leads / contacts', 'Followers', 'Source window'],
+      rows: [
+        ['Website',   '2,105 visits',      '4.7% conversion rate',         '99 leads (65 calls · 34 forms)',   '—',     WINDOWS.siteDec10_30],
+        ['Facebook',  '16,651 views',      '426 interactions',             '11 link clicks · 0 conversations', '2,495', WINDOWS.metaDec10],
+        ['Instagram', '380 views',         '2 interactions',               '3 conversations · 0 new contacts', '561',   WINDOWS.metaDec10],
+        ['LinkedIn',  '2,392 impressions', '1,064 clicks · 113 reactions', '1 comment · 0 reposts',            '1,501', WINDOWS.liDec10]
+      ]
+    }
+  },
+  channels: {
+    facebook: {
+      measured: true,
+      source: 'source: Meta Business Suite (Results, Content, Audience) · vs. prior 28 days (Oct 15 – Nov 11) · verified pull Dec 10',
+      window: WINDOWS.metaDec10,
+      kpis: [
+        { lab: 'Views',           num: '16,651', chg: '▲ 61.4%', dir: 'up',   note: '16,760 at the Nov 26 snapshot',          w: WINDOWS.metaDec10 },
+        { lab: 'Unique viewers',  num: '4,031',  chg: '▲ 47.2%', dir: 'up',                                                   w: WINDOWS.metaDec10 },
+        { lab: 'Interactions',    num: '426',    chg: '▲ 60.2%', dir: 'up',   note: '226 of them on multi-photo posts',       w: WINDOWS.metaDec10 },
+        { lab: 'Link clicks',     num: '11',     chg: '▼ 15.4%', dir: 'down', note: '0.07% of views (computed)',              w: WINDOWS.metaDec10 },
+        { lab: 'Page visits',     num: '718',    chg: '▲ 34.5%', dir: 'up',                                                   w: WINDOWS.metaDec10 },
+        { lab: 'Follows',         num: '42',     chg: '▲ 82.6%', dir: 'up',   note: '10 unfollows · net +32 (▲ 146.2%)',      w: WINDOWS.metaDec10 },
+        { lab: 'Posts published', num: '15',     chg: '▲ 7.1%',  dir: 'up',   note: '8 single-photo · 7 multi-media',         w: WINDOWS.metaDec10 },
+        { lab: 'Followers (lifetime)', num: '2,495', note: 'as of Dec 10 · 2,464 on Nov 10',                                  w: WINDOWS.metaDec10 }
+      ],
+      weekly: {
+        title: 'Weekly views',
+        note: 'Four 7-day weeks from Nov 12, summed from Meta\'s daily values; they add up to 16,651 exactly. The low days were ' +
+              'Thanksgiving (Nov 26: 157 · Nov 27: 112) and Dec 4 (130).',
+        series: [
+          { label: 'Nov 12', value: 6755 }, { label: 'Nov 19', value: 4436 },
+          { label: 'Nov 26', value: 2469 }, { label: 'Dec 3', value: 2991 }
+        ]
+      },
+      formats: {
+        title: 'Views by content format',
+        barX: 150,
+        note: 'Multi-photo posts drew 58% of views (9,581 of 16,651) and 53% of interactions (226 of 426). Meta lists no Video ' +
+              'or Text row this period.',
+        series: [
+          { label: 'Multi-photo', value: 9581 }, { label: 'Photo', value: 5027 }, { label: 'Multi-media', value: 1191 },
+          { label: 'Reels', value: 427 }, { label: 'Others', value: 307 }, { label: 'Links', value: 118 }
+        ]
+      },
+      supporting: {
+        title: 'Supporting stats',
+        head: ['Metric', 'Value', 'vs. prior 28d'],
+        rows: [
+          ['Views from followers', '6,800 (40.8%)', '▲ 73.9%'],
+          ['Views from non-followers', '9,851 (59.2%)', '▲ 53.8%'],
+          ['3-second video views', '147', '▲ 12.2%'],
+          ['Watch time', '41m 26s', '▼ 0.1%'],
+          ['Reels views', '427', '▲ 3.9%'],
+          ['Unfollows', '10', 'level'],
+          ['Conversations started', '0', 'level']
+        ]
+      },
+      topPosts: {
+        title: 'Posts published in the window (all 15)',
+        note: 'Post figures are lifetime totals as of the Dec 10 pull. The Dec 5 Christmas post drew 28 shares and all 11 of its link clicks.',
+        head: ['Post', 'Date', 'Views', 'Viewers', 'Interactions', 'Shares', 'Link clicks'],
+        rows: [
+          ['"Remembering lives. Supporting families. Standing…"', 'Nov 15', '2,316', '1,339', '44', '5', '—'],
+          ['"Our second post in our PAL Forward story…"', 'Nov 17', '1,654', '844', '40', '1', '—'],
+          ['"Hope moves forward when a community shows up…"', 'Nov 15', '1,611', '841', '29', '1', '—'],
+          ['"Sanctuary Recovery Centers team was proud to join…"', 'Nov 20', '1,339', '733', '32', '3', '—'],
+          ['"The Christmas Spirit Is Already Spreading! We\'ve…"', 'Dec 5', '1,287', '624', '34', '<b>28</b>', '<b>11</b>'],
+          ['"This Thanksgiving, Sanctuary Recovery Centers is…"', 'Nov 28', '1,196', '696', '29', '1', '—'],
+          ['"Our third PAL Forward post is about the…"', 'Nov 23', '1,064', '601', '24', '0', '—'],
+          ['"It\'s That Time of Year Again! Christmas is…"', 'Dec 1', '510', '279', '17', '<b>13</b>', '1'],
+          ['"Supporting those who served starts with showing…"', 'Nov 19', '421', '216', '13', '1', '—'],
+          ['"Okay, let\'s decode the alphabet soup. Residential…"', 'Nov 12', '273', '134', '3', '0', '—'],
+          ['"Two people can walk in with the same…"', 'Nov 23', '170', '94', '2', '0', '—'],
+          ['"Healing should fit who you are. We provide…"', 'Nov 17', '148', '78', '3', '1', '—'],
+          ['"Every December, someone pulls the lights out of…"', 'Dec 8', '131', '74', '5', '0', '—'],
+          ['"Not everyone feels merry this time of year…"', 'Dec 2', '129', '72', '3', '0', '—'],
+          ['"Our one ask this Thanksgiving: set one more…"', 'Nov 26', '121', '62', '3', '0', '—']
+        ]
+      },
+      extra: [
+        {
+          title: 'Two-week comparison (Meta custom ranges)',
+          head: ['Metric', 'Nov 26 – Dec 9', 'Nov 12 – 25', 'Change'],
+          rows: [
+            ['Views', '5,460', '11,191', '▼ 51.2%'],
+            ['Viewers (unique)', '1,586', '2,962', '▼ 46.5%'],
+            ['Content interactions', '135', '291', '▼ 53.6%'],
+            ['Follows', '12', '30', '▼ 60%'],
+            ['Page visits', '317', '401', '▼ 20.9%'],
+            ['Link clicks', '10', '1', '▲ 900%']
+          ],
+          note: 'The Nov 12 – 25 column matches the Nov 26 snapshot. That fortnight had nine posts, six of them event posts; ' +
+                'Nov 26 – Dec 9 had six posts.'
+        }
+      ],
+      warn: '<b>Window overlap:</b> this pull overlaps the Nov 26 snapshot by two weeks (Nov 12 – 25) — the two must not be ' +
+            'stacked. <b>Followers:</b> 2,495 is the total on Dec 10; Meta shows no total for Dec 9. <b>Time zone:</b> Meta ' +
+            'counts days in Pacific time, one hour behind Arizona.',
+      footnote: 'The 28-day totals are strong because of mid-November. Once the PAL Forward and walk posts were over, views ' +
+                'halved. The Christmas posts show what works for clicks: a clear ask brought 28 shares and 11 link clicks.'
+    },
+    website: {
+      measured: true,
+      source: 'sanctuaryrecoverycenters.com · source: Duda Performance dashboard (custom ranges) · vs. previous period of equal length · verified pull Dec 10',
+      window: WINDOWS.siteDec10_30,
+      windowNote: 'The KPI cards are Nov 10 – Dec 9, a Duda custom range — its own window, not the Meta 28 days. The 14-day ' +
+                  '(Nov 26 – Dec 9) and 7-day (Dec 3 – 9) cuts are shown where noted and never blended with the 30-day figures.',
+      kpis: [
+        { lab: 'User visits',      num: '2,105', note: 'level with the 30 days before · 1,993 unique users',                w: WINDOWS.siteDec10_30 },
+        { lab: 'Page views',       num: '3,841', note: '3,326 unique · 1:30 avg time on page',                              w: WINDOWS.siteDec10_30 },
+        { lab: 'Total leads',      num: '99',    chg: '▲ 17%', dir: 'up',   note: '34 in the last 14 days (▼ 38%)',          w: WINDOWS.siteDec10_30 },
+        { lab: 'Conversion rate',  num: '4.7%',  chg: '▲ 18%', dir: 'up',   note: '3.4% in the last 14 days',                w: WINDOWS.siteDec10_30 },
+        { lab: 'Click-to-call',    num: '65',    chg: '▲ 48%', dir: 'up',   note: '17 in the 14-day cut (▼ 60%)',            w: WINDOWS.siteDec10_30 },
+        { lab: 'Form submissions', num: '34',    chg: '▼ 17%', dir: 'down', note: '17 in the 14-day cut (▲ 42%)',            w: WINDOWS.siteDec10_30 },
+        { lab: 'Bounce / exit',    num: '70.52% / 53.24%',                                                                   w: WINDOWS.siteDec10_30 },
+        { lab: 'AI-bot visits',    num: '7,776', chg: '▲ 15%', dir: 'up',   note: '3.7× human visits · kept separate',       w: WINDOWS.siteDec10_30 }
+      ],
+      weekly: {
+        title: 'Weekly visits',
+        note: 'Duda\'s weekly chart values for this range; they add up to 2,105 exactly. Dec 8* is a partial week. Duda draws ' +
+              'its week boundaries differently for each range, so don\'t compare these bars with the Nov 26 snapshot\'s.',
+        series: [
+          { label: 'Nov 10', value: 420 }, { label: 'Nov 17', value: 470 }, { label: 'Nov 24', value: 386 },
+          { label: 'Dec 1', value: 526 }, { label: 'Dec 8*', value: 303 }
+        ]
+      },
+      sources: {
+        title: 'Traffic sources by window (visits)',
+        note: 'Three Duda custom ranges: 30-day Nov 10 – Dec 9 · 14-day Nov 26 – Dec 9 · 7-day Dec 3 – 9. Direct is up 7% and ' +
+              'search down 8% over 30 days. Duda files Facebook visits under Referral.',
+        head: ['Source', '30d', '14d', '7d'],
+        rows: [
+          ['Direct', '1,338', '642', '402'], ['Search', '690', '317', '190'], ['Referral', '12', '5', '2'],
+          ['AI assistants', '7', '4', '—'], ['Other sources', '58', '31', '20']
+        ]
+      },
+      topPages: {
+        title: 'Top pages — 30 days',
+        note: 'The blog row is all 89 blog posts combined, still second for views at an 85% bounce. Blossom House entered the top ten. ' +
+              'Totals: 3,841 views · 70.52% bounce.',
+        head: ['Page', 'Views', 'Unique', 'Avg time', 'Bounce', 'Exit'],
+        rows: [
+          ['/ (home)', '1,481', '1,291', '2:16', '68.93%', '66.71%'],
+          ['blog posts (89 pages)', '402', '377', '1:55', '<b>84.79%</b>', '60.20%'],
+          ['contact', '269', '202', '1:24', '52.83%', '44.24%'],
+          ['inpatient-recovery-programs', '122', '99', '1:17', '77.42%', '36.89%'],
+          ['about', '113', '106', '1:37', '66.67%', '46.90%'],
+          ['our-team', '112', '93', '1:30', '76.19%', '48.21%'],
+          ['the-roadrunner-home', '108', '87', '1:05', '60.00%', '25.00%'],
+          ['rose-garden', '82', '62', '1:51', '47.83%', '30.49%'],
+          ['intensive-outpatient-programs', '82', '70', '1:49', '59.09%', '41.46%'],
+          ['blossom-house', '69', '55', '1:00', '83.33%', '27.54%']
+        ]
+      },
+      crawlers: {
+        title: 'AI crawler activity',
+        note: 'Kept deliberately separate from the visit counts above. Bot traffic is 3.7 times human visits, though it eased in ' +
+              'the last two weeks. Meta\'s indexer is now over a third of it.',
+        head: ['Window', 'Bot visits', 'vs. prior', 'Top crawlers (share)'],
+        rows: [
+          ['Nov 10 – Dec 9 (30d)', '7,776', '▲ 15%', 'Meta-WebIndexer 35% · Apple Search 11% · Amazonbot 9% · Bytespider 8% · exa.ai 6%'],
+          ['Nov 26 – Dec 9 (14d)', '3,474', '▼ 8%',  'Meta-WebIndexer 42% · Apple Search 10% · Amazonbot 9% · Bytespider 8%'],
+          ['Dec 3 – 9 (7d)',       '1,471', '▼ 27%', 'Meta-WebIndexer 29% · Apple Search 12% · Amazonbot 11% · Ahrefs 10%']
+        ]
+      },
+      extra: [
+        {
+          title: 'Two-week comparison (Duda 14-day custom ranges)',
+          head: ['Metric', 'Nov 26 – Dec 9', 'Nov 12 – 25', 'Change'],
+          rows: [
+            ['User visits', '999', '939', '▲ 6%'],
+            ['Unique users', '943', '888', '▲ 6%'],
+            ['Total leads (calls + forms)', '34', '55', '▼ 38%'],
+            ['Click-to-call', '17', '43', '▼ 60%'],
+            ['Form submissions', '17', '12', '▲ 42%'],
+            ['Conversion rate', '3.4%', '5.9%', '▼ 42%'],
+            ['AI-bot visits (kept separate)', '3,474', '3,788', '▼ 8%']
+          ],
+          note: 'The Nov 12 – 25 column matches the Nov 26 snapshot. Last 7 days (Dec 3 – 9): 614 visits (▲ 60%), 23 leads (▲ 109%), 3.7% conversion.'
+        },
+        {
+          title: 'Devices (visits)',
+          head: ['Device', '30d', '14d', '7d'],
+          rows: [['Desktop', '1,248 (▲ 2%)', '612 (▲ 14%)', '393 (▲ 80%)'], ['Mobile', '842 (▼ 4%)', '384 (▼ 1%)', '221 (▲ 36%)']],
+          note: 'The last week\'s jump is mostly desktop (393, ▲ 80%). Duda offers no tablet filter.'
+        }
+      ],
+      pending: ['Per-form submission counts (Duda\'s per-form totals do not follow the date range)', 'Tablet split', 'Referrer domains and search keywords'],
+      pendingNote: 'Not available from the Duda views used for this pull. <b>PII/PHI:</b> counts only; no form contents.',
+      footnote: 'The 30-day total (99 leads, ▲ 17%) hides a sharp turn. Calls fell from 43 to 17 between the two fortnights, and ' +
+                'leads from 55 to 34, while visits rose. The week of Thanksgiving (Nov 26 – Dec 2) brought 11 leads; Dec 3 – 9 ' +
+                'recovered to 23 on 614 visits, the busiest week of the period.'
+    },
+    instagram: {
+      measured: true,
+      source: 'source: Meta Business Suite (Results, Content, Audience, Messaging) · vs. prior 28 days (Oct 15 – Nov 11) · verified pull Dec 10',
+      window: WINDOWS.metaDec10,
+      kpis: [
+        { lab: 'Views',           num: '380', chg: '▲ 64.5%', dir: 'up',   note: '301 on Instagram (▲ 65.4%) · 79 via Facebook', w: WINDOWS.metaDec10 },
+        { lab: 'Unique viewers',  num: '63',  chg: '▲ 37%',   dir: 'up',   note: 'Meta "Viewers" (replaces Reach)',             w: WINDOWS.metaDec10 },
+        { lab: 'Interactions',    num: '2',   note: 'level with the period before',                                             w: WINDOWS.metaDec10 },
+        { lab: 'Profile visits',  num: '15',  chg: '▲ 25%',   dir: 'up',                                                        w: WINDOWS.metaDec10 },
+        { lab: 'Follows',         num: '7',   chg: '▼ 22.2%', dir: 'down', note: '8 unfollows shown (see note)',                w: WINDOWS.metaDec10 },
+        { lab: 'Followers (lifetime)', num: '561', note: 'as of Dec 10 · 560 on Oct 29',                                        w: WINDOWS.metaDec10 },
+        { lab: 'Posts published', num: '0',   note: 'no posts, reels or stories',                                               w: WINDOWS.metaDec10 },
+        { lab: 'Conversations',   num: '3',   chg: '▲ 200%',  dir: 'up',   note: '100% response rate · 7s response time',       w: WINDOWS.metaDec10 }
+      ],
+      viewSources: {
+        title: 'Supporting stats',
+        head: ['Metric', 'Value', 'vs. prior 28d'],
+        rows: [
+          ['Views on Instagram', '301', '▲ 65.4%'],
+          ['Views via Facebook', '79', '—'],
+          ['Instagram views from followers', '17 (5.6%)', '▲ 54.5%'],
+          ['Instagram views from non-followers', '284 (94.4%)', '▲ 66.1%'],
+          ['Link clicks', '0', '—']
+        ],
+        note: 'Daily Instagram values were not part of this pull, so there is no weekly chart. Meta notes a 99-view day on ' +
+              'Nov 30 with no post behind it.'
+      },
+      extra: [
+        {
+          title: 'Two-week comparison (Meta custom ranges)',
+          head: ['Metric', 'Nov 26 – Dec 9', 'Nov 12 – 25', 'Change'],
+          rows: [
+            ['Views (all)', '248', '132', '▲ 87.9%'],
+            ['Views on Instagram', '209', '92', '▲ 127.2%'],
+            ['Viewers (unique)', '53', '10', '▲ 430%'],
+            ['Profile visits', '8', '7', '▲ 14.3%'],
+            ['Follows', '3', '4', '▼ 25%'],
+            ['Content interactions', '1', '1', '—']
+          ]
+        }
+      ],
+      warn: '<b>Unfollows:</b> Meta shows 8 unfollows for this window and the same 8 for Oct 29 – Nov 25, so that figure may not ' +
+            'follow the date range. Treat it with caution.',
+      footnote: 'Views rose with nothing posted: 94% came from people who don\'t follow the account. Followers are flat at 561.'
+    },
+    linkedin: {
+      measured: true,
+      source: 'source: LinkedIn Page analytics (Content / Followers / Visitors, custom range) · 100% organic · verified pull Dec 10',
+      showCompetitors: false,
+      window: WINDOWS.liDec10,
+      kpis: [
+        { lab: 'Impressions',    num: '2,392', chg: '▲ 61.4%',  dir: 'up', note: '590 in the last 14 days (▼ 61.5%)',           w: WINDOWS.liDec10 },
+        { lab: 'Clicks',         num: '1,064', note: '49.2% engagement rate · 231 in the last 14 days',                        w: WINDOWS.liDec10 },
+        { lab: 'Reactions',      num: '113',   chg: '▲ 213.9%', dir: 'up', note: '1 comment · 0 reposts',                       w: WINDOWS.liDec10 },
+        { lab: 'New followers',  num: '+30',   chg: '▲ 30.4%',  dir: 'up', note: '14 in the last 14 days (▲ 7.7%)',             w: WINDOWS.liDec10 },
+        { lab: 'Page followers', num: '1,501', note: 'as of Dec 10 · 1,476 on Nov 9',                                          w: WINDOWS.liDec10 }
+      ],
+      weekly: {
+        title: 'Weekly impressions',
+        note: 'Summed from LinkedIn\'s daily values (7-day buckets from Nov 9); adds up to 2,392. Dec 7* is a 2-day partial. ' +
+              'No posts went up Nov 24 – 30 or Dec 3 – 8.',
+        series: [
+          { label: 'Nov 9', value: 510 }, { label: 'Nov 16', value: 989 }, { label: 'Nov 23', value: 521 },
+          { label: 'Nov 30', value: 325 }, { label: 'Dec 7*', value: 47 }
+        ]
+      },
+      visitors: {
+        title: 'Engagement &amp; visitors (30d)',
+        head: ['Metric', 'Value'],
+        rows: [
+          ['Members reached (daily figures added up)', '1,183'], ['Clicks', '1,064'], ['Reactions · comments · reposts', '113 · 1 · 0'],
+          ['Engagement rate', '49.2%'], ['Page views (desktop · mobile)', '257 (59 · 198) · ▼ 4.8%'],
+          ['Unique visitors', '104 (▼ 2.8%)'], ['Custom button clicks', '0'],
+          ['Posts published', '8, plus 1 collaborative post (last on Dec 2)']
+        ]
+      },
+      topPosts: {
+        title: 'Posts published in the window (8, plus 1 collaborative)',
+        head: ['Post', 'Posted', 'Impr.', 'Clicks', 'CTR', 'Reactions', 'Reposts', 'Eng. rate'],
+        rows: [
+          ['Today I received my BHT certification from Sanctuary Recovery Centers (collaborative)', 'Dec 2', '<b>1,296</b>', '—', '—', '65', '0', '—'],
+          ['Sanctuary Recovery Centers team was proud to join families,', 'Nov 20', '601', '177', '29.45%', '34', '0', '35.11%'],
+          ['Our Sanctuary Recovery Centers team was proud to attend', 'Nov 17', '377', '<b>428</b>', '113.53%', '16', '1', '118.04%'],
+          ['Our third PAL Forward post is about the people', 'Nov 23', '298', '102', '34.23%', '12', '0', '38.26%'],
+          ['THIS FRIDAY! Don\'t miss PAL Forward 2026!', 'Nov 9', '246', '2', '0.81%', '11', '1', '5.69%'],
+          ['Our second post in our PAL Forward story brings', 'Nov 17', '218', '223', '102.29%', '9', '0', '106.88%'],
+          ['Supporting those who served starts with showing up.', 'Nov 19', '138', '7', '5.07%', '9', '0', '11.59%'],
+          ['It\'s That Time of Year Again! Christmas is a', 'Dec 1', '125', '3', '2.4%', '8', '0', '8.8%'],
+          ['Sanctuary Recovery and Graham County Substance Abuse Coalition are partnering', 'Nov 18', '—', '—', '—', '—', '—', '—']
+        ]
+      },
+      extra: [
+        {
+          title: 'Two-week comparison (LinkedIn custom ranges)',
+          head: ['Metric', 'Nov 25 – Dec 8', 'Nov 11 – 24', 'Change'],
+          rows: [
+            ['Impressions', '590', '1,533', '▼ 61.5%'],
+            ['Clicks', '231', '749', '—'],
+            ['Reactions', '23', '74', '▼ 68.9%'],
+            ['Comments', '0', '1', '▼ 100%'],
+            ['New followers', '14', '13', '▲ 7.7%'],
+            ['Page views', '117', '107', '▲ 9.3%'],
+            ['Unique visitors', '45', '50', '▼ 10%']
+          ],
+          note: 'The Nov 11 – 24 column matches the Nov 26 snapshot. Changes are LinkedIn\'s own; it shows none for clicks.'
+        },
+        {
+          title: 'Page visitors by job function (30d)',
+          head: ['Function', 'Visitors'],
+          rows: [['Community &amp; Social Services', '48 (18.7%)'], ['Business Development', '44 (17.1%)'], ['Administrative', '30 (11.7%)'],
+                 ['Finance', '19 (7.4%)'], ['Human Resources · Customer Success', '17 each (6.6%)']]
+        }
+      ],
+      warn: '<b>Clicks are 1,064 in both this and the Nov 26 snapshot.</b> That was checked against the daily values and is a ' +
+            'coincidence, not a repeated figure. <b>Collaborative post:</b> the Dec 2 certification post (1,296 impressions, 65 ' +
+            'reactions) does not appear to be counted in the page totals. <b>CTR over 100%</b> on two Nov 17 posts is as LinkedIn ' +
+            'displays it. <b>Window overlap:</b> Nov 9 – 24 is also in the Nov 26 snapshot.',
+      footnote: 'The page passed 1,500 followers. The 30-day totals rest on Nov 17 – 24; with two posts since, the last two ' +
+                'weeks fell to 590 impressions. The best-performing item was a staff member\'s own certification post.'
+    }
+  },
+  recommendations: [
+    '<b>Don\'t let the pace drop over the holidays.</b> Facebook views halved in the last two weeks (5,460 against 11,191) and ' +
+      'LinkedIn fell 61.5%. Nov 26 – Dec 9 had six Facebook posts and two LinkedIn posts; the two weeks before had nine and six.',
+    '<b>Ask for something in every post.</b> The Dec 5 Christmas post drew 28 shares and 11 link clicks to date; the whole ' +
+      'fortnight before it had 1 link click.',
+    '<b>Encourage staff and partner posts on LinkedIn.</b> A staff member\'s certification post drew 1,296 impressions and 65 ' +
+      'reactions, more than any page post this period.',
+    '<b>Post on LinkedIn every week.</b> Nothing went up Nov 24 – 30 or Dec 3 – 8.',
+    '<b>Start Instagram.</b> Views rose 64.5% with no posts at all, and 94% of them came from non-followers: there is an ' +
+      'audience arriving to an empty feed.',
+    '<b>Watch the phone line.</b> Website calls fell from 43 to 17 between the two fortnights while visits rose 6%. Some of ' +
+      'that is Thanksgiving week (11 leads); check that click-to-call still works on a phone and that calls are being answered.',
+    '<b>Fix the blog exit.</b> The blog posts are still the second most-viewed part of the site at an 85% bounce.'
+  ]
+};
+
 var REPORTS = {};
+REPORTS[SNAP_DEC10.id] = SNAP_DEC10;
+REPORTS[SNAP_NOV26.id] = SNAP_NOV26;
 REPORTS[SNAP_NOV11.id] = SNAP_NOV11;
 REPORTS[SNAP_OCT29.id] = SNAP_OCT29;
 REPORTS[SNAP_OCT15.id] = SNAP_OCT15;
@@ -2946,7 +3688,7 @@ REPORTS[SNAP_AUG20.id] = SNAP_AUG20;
 REPORTS[SNAP_AUG6.id]  = SNAP_AUG6;
 
 /* newest first — the selector defaults to REPORT_ORDER[0] */
-var REPORT_ORDER = ['2026-11-11', '2026-10-29', '2026-10-15', '2026-10-01', '2026-09-17', '2026-09-03', '2026-08-20', '2026-08-06'];
+var REPORT_ORDER = ['2026-12-10', '2026-11-26', '2026-11-11', '2026-10-29', '2026-10-15', '2026-10-01', '2026-09-17', '2026-09-03', '2026-08-20', '2026-08-06'];
 
 /* ── LinkedIn competitor comparison (separate export) ───────────────────
    One table per pull. COMPETITORS is always the latest; each snapshot's
@@ -3085,6 +3827,36 @@ for (var _bk in BIZIQ) { BIZIQ_OCT15[_bk] = BIZIQ[_bk]; }
 BIZIQ_OCT15.intro = '<b>No new BizIQ report this period.</b> The Oct 1 report (September 1 – 30) is the latest and is shown ' +
                     'as standing campaign status. The Oct 2 campaign call was held. <b>Next BizIQ report: November 1, 2026.</b>';
 
+/* Nov 26 and Dec 10 snapshots: still the Oct 1 report, no newer one entered */
+var BIZIQ_LATEST_STANDING = {};
+for (var _bk2 in BIZIQ) { BIZIQ_LATEST_STANDING[_bk2] = BIZIQ[_bk2]; }
+BIZIQ_LATEST_STANDING.intro = '<b>No newer BizIQ report has been entered.</b> The Oct 1 report (September 1 – 30) is the latest ' +
+                              'on file and is shown as standing campaign status. Later BizIQ reports will be added when received.';
+
+/* ── BizIQ reports, oldest first — drives biziq.html ──────────────────────
+   One entry per vendor report. `n` holds the plain numbers the over-time
+   view charts; a metric a report doesn't state is left out, never guessed.
+   To add a report: add its full object above and one entry here.         */
+var BIZIQ_REPORTS = [
+  { id: 'earlier', label: 'Earlier report (undated)', short: 'Earlier report', period: 'Date range never stated by BizIQ', data: BIZIQ_PRIOR,
+    n: { listings: 77, websiteClicks: 397, callClicks: 206, directions: 29, kw1: 13, kw2: 31, kw6to10: 17, rating: 4.56 } },
+  { id: '2026-10-01', label: 'Oct 1, 2026 report (Sep 1 – 30)', short: 'Oct 1 report', period: 'Sep 1 – 30, 2026', data: BIZIQ,
+    n: { listings: 79, websiteClicks: 408, callClicks: 213, directions: 31, kw1: 14, kw2: 30, kw6to10: 18, rating: 4.57,
+         gmbPosts: 8, newReviews: 4 } }
+];
+var BIZIQ_METRICS = [
+  { key: 'websiteClicks', lab: 'Website clicks from Google', group: 'Google Business Profile' },
+  { key: 'callClicks',    lab: 'Call clicks',                group: 'Google Business Profile' },
+  { key: 'directions',    lab: 'Direction requests',         group: 'Google Business Profile' },
+  { key: 'listings',      lab: 'Listings managed',           group: 'Listings' },
+  { key: 'gmbPosts',      lab: 'Google posts published',     group: 'Listings' },
+  { key: 'kw1',           lab: 'Keywords ranked #1',         group: 'Rankings' },
+  { key: 'kw2',           lab: 'Keywords ranked #2',         group: 'Rankings' },
+  { key: 'kw6to10',       lab: 'Keywords ranked #6 – #10',   group: 'Rankings' },
+  { key: 'rating',        lab: 'Average review rating',      group: 'Reviews', decimals: 2 },
+  { key: 'newReviews',    lab: 'New reviews',                group: 'Reviews' }
+];
+
 /* ── L10 leadership dashboard — Brian Reinhart's rocks ────────────────────
    Source: L10_Leadership_2026.xlsx (Rocks sheet). "On-tack" in the sheet is
    normalized to On-track. L10 is always the latest meeting (the last column
@@ -3162,6 +3934,215 @@ var L10 = {
    each fortnight keeps its own real export at both ends, and the page has a
    selector so earlier fortnights stay readable.                            */
 var TWOWEEK_SETS = {};
+
+/* Dec 10 report · last 2 weeks = Nov 26 – Dec 9 · prior 2 weeks = Nov 12 – 25.
+   Verified pull, Dec 10. The Nov 12 – 25 column matches the Nov 26 report.
+   LinkedIn runs on its own cut (Nov 25 – Dec 8 vs. Nov 11 – 24).          */
+TWOWEEK_SETS['2026-12-10'] = {
+  label: 'Dec 10 report · Nov 26 – Dec 9 vs. Nov 12 – 25',
+  last: WINDOWS.twLastDec10,
+  prior: WINDOWS.twPriorDec10,
+  note: 'Figures on this page are 14-day cuts, so they are intentionally smaller than the Report page\'s totals — ' +
+        'Facebook 5,460 here vs. 16,651 there (28 days), Instagram 248 vs. 380 (28 days), LinkedIn 590 vs. 2,392 (30 days), ' +
+        'website 999 vs. 2,105 (30 days). Every 14-day figure was set directly in each platform\'s date picker; changes are ' +
+        'the platforms\' own.',
+  headline: [
+    { ch: 0, row: 'Views', lab: 'Facebook views' },
+    { ch: 1, row: 'Total leads (calls + forms)', lab: 'Website leads' },
+    { ch: 3, row: 'Impressions', lab: 'LinkedIn impressions' },
+    { ch: 2, row: 'Views (all)', lab: 'Instagram views' }
+  ],
+  channels: [
+    {
+      key: 'facebook',
+      head: ['Metric', 'Nov 26 – Dec 9', 'Nov 12 – 25', 'Change'],
+      rows: [
+        ['Views', '5,460', '11,191', '▼ 51.2%'],
+        ['Viewers (unique)', '1,586', '2,962', '▼ 46.5%'],
+        ['Content interactions', '135', '291', '▼ 53.6%'],
+        ['Follows', '12', '30', '▼ 60%'],
+        ['Page visits', '317', '401', '▼ 20.9%'],
+        ['Link clicks', '10', '1', '▲ 900%']
+      ],
+      extra: {
+        title: 'Posts published Nov 26 – Dec 9 (6)',
+        head: ['Published', 'Post', 'Views', 'Viewers', 'Interactions', 'Shares', 'Link clicks'],
+        rows: [
+          ['Dec 5', 'The Christmas Spirit Is Already Spreading!', '1,287', '624', '34', '28', '11'],
+          ['Nov 28', 'This Thanksgiving, Sanctuary Recovery Centers is… (multi-media)', '1,196', '696', '29', '1', '—'],
+          ['Dec 1', 'It\'s That Time of Year Again! Christmas is…', '510', '279', '17', '13', '1'],
+          ['Dec 8', 'Every December, someone pulls the lights out of…', '131', '74', '5', '0', '—'],
+          ['Dec 2', 'Not everyone feels merry this time of year…', '129', '72', '3', '0', '—'],
+          ['Nov 26', 'Our one ask this Thanksgiving: set one more…', '121', '62', '3', '0', '—']
+        ]
+      },
+      note: 'Views halved after the mid-November event posts: six posts here against nine in the two weeks before. Thanksgiving ' +
+            '(Nov 26 – 27) was the low. Link clicks rose to 10, led by the Dec 5 Christmas post. Post figures are lifetime as of Dec 10.'
+    },
+    {
+      key: 'website',
+      head: ['Metric', 'Nov 26 – Dec 9', 'Nov 12 – 25', 'Change'],
+      rows: [
+        ['User visits', '999', '939', '▲ 6%'],
+        ['Unique users', '943', '888', '▲ 6%'],
+        ['Total leads (calls + forms)', '34', '55', '▼ 38%'],
+        ['Click-to-call', '17', '43', '▼ 60%'],
+        ['Form submissions', '17', '12', '▲ 42%'],
+        ['Conversion rate', '3.4%', '5.9%', '▼ 42%'],
+        ['AI-bot visits (kept separate)', '3,474', '3,788', '▼ 8%']
+      ],
+      extra: {
+        title: 'Pages and sources (Nov 26 – Dec 9, Duda 14-day)',
+        head: ['Item', 'Value'],
+        rows: [
+          ['Page views', '1,733 (1,536 unique) · avg. time on page 1:44 · bounce rate 70.70%'],
+          ['Sources', 'Direct 642 · Search 317 · Referral 5 · AI assistants 4 · Other 31'],
+          ['Devices', 'Desktop 612 (▲ 14%) · Mobile 384 (▼ 1%)'],
+          ['Last 7 days (Dec 3 – 9)', '614 visits (▲ 60%) · 23 leads (▲ 109%) · 3.7% conversion']
+        ]
+      },
+      note: 'More visits, fewer leads: calls fell from 43 to 17. Thanksgiving week (Nov 26 – Dec 2) brought 11 leads; Dec 3 – 9 brought 23.'
+    },
+    {
+      key: 'instagram',
+      head: ['Metric', 'Nov 26 – Dec 9', 'Nov 12 – 25', 'Change'],
+      rows: [
+        ['Views (all)', '248', '132', '▲ 87.9%'],
+        ['Views on Instagram', '209', '92', '▲ 127.2%'],
+        ['Viewers (unique)', '53', '10', '▲ 430%'],
+        ['Content interactions', '1', '1', '—'],
+        ['Follows', '3', '4', '▼ 25%'],
+        ['Profile visits', '8', '7', '▲ 14.3%'],
+        ['Posts published', '0', '0', '—']
+      ],
+      note: 'Nothing published in either fortnight; every view came from older posts and the profile, including a 99-view day on Nov 30.'
+    },
+    {
+      key: 'linkedin',
+      windowOverride: 'Nov 25 – Dec 8, 2026 vs. Nov 11 – 24, 2026',
+      windowChip: 'LinkedIn custom range · 14 days vs. 14 days',
+      head: ['Metric', 'Nov 25 – Dec 8', 'Nov 11 – 24', 'Change'],
+      rows: [
+        ['Impressions', '590', '1,533', '▼ 61.5%'],
+        ['Clicks', '231', '749', '—'],
+        ['Reactions', '23', '74', '▼ 68.9%'],
+        ['Comments', '0', '1', '▼ 100%'],
+        ['Reposts', '0', '0', '—'],
+        ['New followers', '14', '13', '▲ 7.7%'],
+        ['Page views', '117', '107', '▲ 9.3%'],
+        ['Unique visitors', '45', '50', '▼ 10%']
+      ],
+      note: 'One page post (Dec 1) and one collaborative post (Dec 2, 1,296 impressions, not counted in the page totals) against ' +
+            'six posts in the two weeks before. Followers kept growing: 1,501 on Dec 10. LinkedIn shows no change figure for clicks.'
+    }
+  ]
+};
+
+/* Nov 26 report · last 2 weeks = Nov 12 – 25 · prior 2 weeks = Oct 29 – Nov 11.
+   Pulled retroactively on Dec 10. LinkedIn runs on its own cut
+   (Nov 11 – 24 vs. Oct 28 – Nov 10).                                     */
+TWOWEEK_SETS['2026-11-26'] = {
+  label: 'Nov 26 report · Nov 12 – 25 vs. Oct 29 – Nov 11',
+  last: WINDOWS.twLastNov26,
+  prior: WINDOWS.twPriorNov26,
+  note: 'Figures on this page are 14-day cuts, so they are intentionally smaller than the Report page\'s totals — ' +
+        'Facebook 11,191 here vs. 16,760 there (28 days), Instagram 132 vs. 230 (28 days), LinkedIn 1,533 vs. 2,553 (30 days), ' +
+        'website 939 vs. 2,095 (30 days). Every 14-day figure was set directly in each platform\'s date picker on Dec 10; ' +
+        'changes are the platforms\' own.',
+  headline: [
+    { ch: 0, row: 'Views', lab: 'Facebook views' },
+    { ch: 1, row: 'Total leads (calls + forms)', lab: 'Website leads' },
+    { ch: 3, row: 'Impressions', lab: 'LinkedIn impressions' },
+    { ch: 2, row: 'Views (all)', lab: 'Instagram views' }
+  ],
+  channels: [
+    {
+      key: 'facebook',
+      head: ['Metric', 'Nov 12 – 25', 'Oct 29 – Nov 11', 'Change'],
+      rows: [
+        ['Views', '11,191', '5,569', '▲ 101%'],
+        ['Viewers (unique)', '2,962', '1,545', '▲ 91.7%'],
+        ['Content interactions', '291', '163', '▲ 78.5%'],
+        ['Follows', '30', '12', '▲ 150%'],
+        ['Page visits', '401', '250', '▲ 60.4%'],
+        ['Link clicks', '1', '3', '▼ 66.7%']
+      ],
+      extra: {
+        title: 'Posts published Nov 12 – 25 (9)',
+        head: ['Published', 'Post', 'Views', 'Viewers', 'Interactions', 'Shares'],
+        rows: [
+          ['Nov 15', 'Remembering lives. Supporting families. Standing… (multi-media)', '2,316', '1,339', '44', '5'],
+          ['Nov 17', 'Our second post in our PAL Forward story… (multi-media)', '1,654', '844', '40', '1'],
+          ['Nov 15', 'Hope moves forward when a community shows up… (multi-media)', '1,611', '841', '29', '1'],
+          ['Nov 20', 'Sanctuary Recovery Centers team was proud to join… (multi-media)', '1,339', '733', '32', '3'],
+          ['Nov 23', 'Our third PAL Forward post is about the… (multi-media)', '1,064', '601', '24', '0'],
+          ['Nov 19', 'Supporting those who served starts with showing… (multi-media)', '421', '216', '13', '1'],
+          ['Nov 12', 'Okay, let\'s decode the alphabet soup.', '273', '134', '3', '0'],
+          ['Nov 23', 'Two people can walk in with the same…', '170', '94', '2', '0'],
+          ['Nov 17', 'Healing should fit who you are.', '148', '78', '3', '1']
+        ]
+      },
+      note: 'Views doubled on nine posts, six of them event posts with several photos. Nov 15 – 17 alone brought 4,659 views. ' +
+            'Only 1 link click in the fortnight. Post figures are lifetime as of Dec 10.'
+    },
+    {
+      key: 'website',
+      head: ['Metric', 'Nov 12 – 25', 'Oct 29 – Nov 11', 'Change'],
+      rows: [
+        ['User visits', '939', '1,011', '▼ 7%'],
+        ['Unique users', '888', '955', '▼ 7%'],
+        ['Total leads (calls + forms)', '55', '38', '▲ 45%'],
+        ['Click-to-call', '43', '18', '▲ 139%'],
+        ['Form submissions', '12', '20', '▼ 40%'],
+        ['Conversion rate', '5.9%', '3.8%', '▲ 55%'],
+        ['AI-bot visits (kept separate)', '3,788', '3,333', '▲ 14%']
+      ],
+      extra: {
+        title: 'Pages and sources (Nov 12 – 25, Duda 14-day)',
+        head: ['Item', 'Value'],
+        rows: [
+          ['Page views', '1,821 (1,553 unique) · avg. time on page 1:15 · bounce rate 70.50%'],
+          ['Sources', 'Direct 601 · Search 304 · Referral 7 · AI assistants 3 · Other 24'],
+          ['Devices', 'Desktop 539 (▼ 7%) · Mobile 389 (▼ 9%)'],
+          ['Last 7 days (Nov 19 – 25)', '459 visits · 34 leads (▲ 62%) · 7.4% conversion']
+        ]
+      },
+      note: 'Fewer visits, many more calls: 43 against 18, in the same two weeks Facebook views doubled. Forms fell to 12.'
+    },
+    {
+      key: 'instagram',
+      head: ['Metric', 'Nov 12 – 25', 'Oct 29 – Nov 11', 'Change'],
+      rows: [
+        ['Views (all)', '132', '98', '▲ 34.7%'],
+        ['Views on Instagram', '92', '82', '▲ 12.2%'],
+        ['Viewers (unique)', '10', '20', '▼ 50%'],
+        ['Content interactions', '1', '1', '—'],
+        ['Follows', '4', '4', '—'],
+        ['Profile visits', '7', '8', '▼ 12.5%'],
+        ['Posts published', '0', '0', '—']
+      ],
+      note: 'Nothing published in either fortnight.'
+    },
+    {
+      key: 'linkedin',
+      windowOverride: 'Nov 11 – 24, 2026 vs. Oct 28 – Nov 10, 2026',
+      windowChip: 'LinkedIn custom range · 14 days vs. 14 days',
+      head: ['Metric', 'Nov 11 – 24', 'Oct 28 – Nov 10', 'Change'],
+      rows: [
+        ['Impressions', '1,533', '974', '▲ 57.4%'],
+        ['Clicks', '749', '315', '—'],
+        ['Reactions', '74', '35', '▲ 111.4%'],
+        ['Comments', '1', '0', '—'],
+        ['Reposts', '0', '0', '—'],
+        ['New followers', '13', '10', '▲ 30%'],
+        ['Page views', '107', '132', '▼ 18.9%'],
+        ['Unique visitors', '50', '50', '—']
+      ],
+      note: 'Six posts Nov 17 – 23. Two Nov 17 posts show more clicks than impressions, as LinkedIn displays them (428 and 223 ' +
+            'clicks). LinkedIn shows no change figure for clicks.'
+    }
+  ]
+};
 
 /* Nov 11 gap pull · last 13 days = Oct 29 – Nov 10 · prior 13 days = Oct 16 – 28.
    Verified pulls, Nov 11 (pipeline/pulls/*-2026-11-11.md). It bridges the
@@ -3698,7 +4679,7 @@ TWOWEEK_SETS['2026-09-03'] = {
 };
 
 /* newest first — the two-week selector defaults to TWOWEEK_ORDER[0] */
-var TWOWEEK_ORDER = ['2026-11-11', '2026-10-29', '2026-10-15', '2026-10-01', '2026-09-17', '2026-09-03'];
+var TWOWEEK_ORDER = ['2026-12-10', '2026-11-26', '2026-11-11', '2026-10-29', '2026-10-15', '2026-10-01', '2026-09-17', '2026-09-03'];
 
 /* back-compat alias: anything reading TWOWEEK gets the newest fortnight */
 var TWOWEEK = TWOWEEK_SETS[TWOWEEK_ORDER[0]];
@@ -3962,6 +4943,52 @@ var SERIES = {
   }
 };
 
+/* Nov 26 and Dec 10 points (verified pulls, Dec 10). Follower totals exist
+   only for Dec 10 because neither platform shows a total for a past date. */
+(function () {
+  function add(ch, key, pts) {
+    if (!SERIES[ch][key]) { SERIES[ch][key] = []; }
+    pts.forEach(function (p) { SERIES[ch][key].push(p); });
+  }
+  function two(ch, key, a, b, wa, wb) {
+    add(ch, key, [{ label: 'Nov 26 snapshot', value: a, w: wa }, { label: 'Dec 10 snapshot', value: b, w: wb }]);
+  }
+  var M1 = WINDOWS.metaNov26, M2 = WINDOWS.metaDec10, L1 = WINDOWS.liNov26, L2 = WINDOWS.liDec10, LW = WINDOWS.liNovDec_2wk;
+  var W1 = WINDOWS.siteNov26_30, W2 = WINDOWS.siteDec10_30;
+  two('website', 'Visits', 2095, 2105, W1, W2);
+  two('website', 'Leads', 101, 99, W1, W2);
+  two('website', 'Page views', 3875, 3841, W1, W2);
+  two('website', 'Click-to-call', 64, 65, W1, W2);
+  two('website', 'Form submissions', 37, 34, W1, W2);
+  two('website', 'AI-bot visits', 7604, 7776, W1, W2);
+  two('facebook', 'Views', 16760, 16651, M1, M2);
+  two('facebook', 'Interactions', 454, 426, M1, M2);
+  two('facebook', 'Net new follows', 33, 32, M1, M2);
+  two('facebook', 'Link clicks', 4, 11, M1, M2);
+  add('facebook', 'Total followers', [{ label: 'Dec 10 snapshot', value: 2495, w: 'as of Dec 10, 2026' }]);
+  add('facebook', 'Weekly views (Nov 26 window)', [
+    { label: 'Oct 29', value: 1609, w: M1 }, { label: 'Nov 5', value: 3960, w: M1 },
+    { label: 'Nov 12', value: 6755, w: M1 }, { label: 'Nov 19', value: 4436, w: M1 }]);
+  add('facebook', 'Weekly views (Dec 10 window)', [
+    { label: 'Nov 12', value: 6755, w: M2 }, { label: 'Nov 19', value: 4436, w: M2 },
+    { label: 'Nov 26', value: 2469, w: M2 }, { label: 'Dec 3', value: 2991, w: M2 }]);
+  two('instagram', 'Views', 230, 380, M1, M2);
+  two('instagram', 'Reach (unique)', 30, 63, M1, M2);
+  two('instagram', 'Profile visits', 15, 15, M1, M2);
+  two('instagram', 'Posts published', 0, 0, M1, M2);
+  add('instagram', 'Followers', [{ label: 'Dec 10 snapshot', value: 561, w: 'as of Dec 10, 2026' }]);
+  two('linkedin', 'Impressions (per snapshot)', 2553, 2392, L1, L2);
+  two('linkedin', 'Post clicks (per snapshot)', 1064, 1064, L1, L2);
+  two('linkedin', 'Reactions (per snapshot)', 111, 113, L1, L2);
+  two('linkedin', 'New followers (per snapshot)', 23, 30, L1, L2);
+  add('linkedin', 'Page followers (per snapshot)', [{ label: 'Dec 10 snapshot', value: 1501, w: 'as of Dec 10, 2026' }]);
+  [['Impressions (2-week cut)', 974, 1533, 590], ['Post clicks (2-week cut)', 315, 749, 231],
+   ['New followers (2-week cut)', 10, 13, 14]].forEach(function (r) {
+    add('linkedin', r[0], [{ label: 'Oct 28 – Nov 10', value: r[1], w: LW }, { label: 'Nov 11 – 24', value: r[2], w: LW },
+                           { label: 'Nov 25 – Dec 8', value: r[3], w: LW }]);
+  });
+})();
+
 /* ── per-channel context shown beneath the compare tool ───────────────────
    Only ever rendered for the channel currently selected.                  */
 function contextFor(channel) {
@@ -3987,9 +5014,11 @@ function contextFor(channel) {
         ['Sep 17', '57', '46', '103', '4.5%'],
         ['Oct 1',  '52', '50', '102', '4.4%'],
         ['Oct 15', '53', '52', '105', '4.4%'],
-        ['Oct 29', '49', '44', '93',  '4.0%']
+        ['Oct 29', '49', '44', '93',  '4.0%'],
+        ['Nov 26', '64', '37', '101', '4.8%'],
+        ['Dec 10', '65', '34', '99',  '4.7%']
       ],
-      note: 'Phone-first every period (51–58% calls). Aug 6 conversion is computed (106 ÷ 2,870).'
+      note: 'Phone-first every period (51–66% calls). Aug 6 conversion is computed (106 ÷ 2,870).'
     };
   }
   if (channel === 'instagram') {
@@ -4022,3 +5051,7 @@ SNAP_OCT29.biziq = BIZIQ_OCT15;
 SNAP_OCT29.l10 = L10;
 SNAP_NOV11.biziq = BIZIQ_OCT15;
 SNAP_NOV11.l10 = L10;
+SNAP_NOV26.biziq = BIZIQ_LATEST_STANDING;
+SNAP_NOV26.l10 = L10;
+SNAP_DEC10.biziq = BIZIQ_LATEST_STANDING;
+SNAP_DEC10.l10 = L10;
