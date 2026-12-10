@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanctuary Recovery Centers — BizIQ Reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="report.css">
+</head>
+<body><div class="sheet" id="sheet"></div>
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script src="account.js"></script>
+<script src="chat.js" defer></script>
+<script>
+/* BizIQ reports: one view per vendor report plus an over-time view of all
+   of them. Everything is driven by BIZIQ_REPORTS / BIZIQ_METRICS in data.js;
+   the view is kept in the URL (?report=<id>, or none for "all reports") so
+   each report has its own linkable page.                                  */
+var ALL = 'all';
+var COLOR = CHANNEL_META.biziq.color;
+
+function reportById(id) {
+  for (var i = 0; i < BIZIQ_REPORTS.length; i++) { if (BIZIQ_REPORTS[i].id === id) { return BIZIQ_REPORTS[i]; } }
+  return null;
+}
+function num(v, metric) { return metric.decimals ? v.toFixed(metric.decimals) : fmt(v); }
+
+/* points for one metric, only from reports that state it */
+function pointsFor(metric) {
+  var pts = [];
+  BIZIQ_REPORTS.forEach(function (r) {
+    if (r.n[metric.key] !== undefined) { pts.push({ label: r.short, value: r.n[metric.key], id: r.id }); }
+  });
+  return pts;
+}
+function change(first, last, metric) {
+  var d = last - first;
+  if (!d) { return { text: 'No change', dir: 'flat' }; }
+  var arrow = d > 0 ? '▲ ' : '▼ ';
+  var abs = metric.decimals ? Math.abs(d).toFixed(metric.decimals) : fmt(Math.abs(d));
+  var pct = first ? ' (' + r1(Math.abs(d) / first * 100) + '%)' : '';
+  return { text: arrow + abs + pct, dir: d > 0 ? 'up' : 'down' };
+}
+
+function viewBar(current) {
+  var s = '<div class="periodbar"><label for="bizview">Report</label><select id="bizview" aria-label="BizIQ report">' +
+          '<option value="' + ALL + '"' + (current === ALL ? ' selected' : '') + '>All reports — change over time</option>';
+  BIZIQ_REPORTS.slice().reverse().forEach(function (r) {
+    s += '<option value="' + r.id + '"' + (r.id === current ? ' selected' : '') + '>' + esc(r.label) + '</option>';
+  });
+  return s + '</select><span class="meta">' + BIZIQ_REPORTS.length + ' BizIQ reports on file.</span></div>';
+}
+
+function overview() {
+  var first = BIZIQ_REPORTS[0], last = BIZIQ_REPORTS[BIZIQ_REPORTS.length - 1];
+  var tiles = [], head = ['Metric'], rows = [], charts = '';
+  BIZIQ_REPORTS.forEach(function (r) { head.push(r.short); });
+  head.push('First → latest');
+
+  BIZIQ_METRICS.forEach(function (metric) {
+    var pts = pointsFor(metric);
+    if (!pts.length) { return; }
+    var row = [metric.lab];
+    BIZIQ_REPORTS.forEach(function (r) { row.push(r.n[metric.key] === undefined ? '—' : num(r.n[metric.key], metric)); });
+    if (pts.length > 1) {
+      var c = change(pts[0].value, pts[pts.length - 1].value, metric);
+      row.push(c.text);
+      if (tiles.length < 6 && !metric.decimals) {
+        tiles.push({ lab: metric.lab, num: num(pts[pts.length - 1].value, metric), chg: c.text, dir: c.dir,
+                     note: num(pts[0].value, metric) + ' in the ' + pts[0].label.toLowerCase() });
+      }
+      if (!metric.decimals) {
+        charts += card(metric.lab, trend(pts, COLOR, chartW(true)), metric.group);
+      }
+    } else {
+      row.push('Only in one report');
+    }
+    rows.push(row);
+  });
+
+  var list = '';
+  BIZIQ_REPORTS.slice().reverse().forEach(function (r) {
+    list += '<li><a href="biziq.html?report=' + encodeURIComponent(r.id) + '" data-report="' + esc(r.id) + '"><b>' + esc(r.label) +
+            '</b></a> — reporting period: ' + esc(r.period) + '</li>';
+  });
+
+  return '<section>' +
+      '<div class="eyebrow">BizIQ · local search and listings</div>' +
+      '<h2 style="font-size:26px;margin:6px 0 0">All BizIQ reports, side by side</h2>' +
+      '<p class="lead">Every figure BizIQ has reported, from the <b>' + esc(first.short.toLowerCase()) + '</b> to the <b>' +
+        esc(last.short) + '</b>. A metric a report doesn\'t state is shown as a dash, never filled in.</p>' +
+      kpis(tiles, 3) +
+      '<div class="warn"><b>How much this proves so far:</b> there are ' + BIZIQ_REPORTS.length + ' reports on file, and the ' +
+        'earlier one has no date range from BizIQ, so these are two readings rather than a trend. The Oct 1 figures were entered ' +
+        'before the site\'s verified-pull process and have not been re-checked against the BizIQ report itself. Each new report ' +
+        'added here extends every chart and the table below.</div>' +
+    '</section>' +
+    '<section>' + sechead('Change over time', COLOR, 'source: BizIQ campaign reports', first.short + ' → ' + last.short) +
+      card('Every metric, every report', table(head, rows)) +
+      '<div class="grid2">' + charts + '</div>' +
+    '</section>' +
+    '<section>' + sechead('The reports', COLOR, 'open any report on its own page', '') +
+      '<ol class="flags">' + list + '</ol>' +
+    '</section>';
+}
+
+function render(view) {
+  var r = view === ALL ? null : reportById(view);
+  if (!r) { view = ALL; }
+  _view = view;
+  document.getElementById('sheet').innerHTML =
+    pageHeader('BizIQ Reports',
+      (r ? esc(r.label) : 'All reports over time') + ' &nbsp;·&nbsp; Internal / Confidential',
+      r ? 'Reporting period: ' + esc(r.period) : BIZIQ_REPORTS.length + ' vendor reports on file', 'biziq') +
+    viewBar(view) +
+    (r ? renderBizIQ(r.data) : overview()) +
+    pageFooter('BizIQ campaign reports');
+
+  applyDataLabels();
+  document.getElementById('bizview').addEventListener('change', function () { go(this.value, true); });
+  Array.prototype.forEach.call(document.querySelectorAll('a[data-report]'), function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); go(a.getAttribute('data-report'), false); });
+  });
+  document.title = 'Sanctuary Recovery Centers — BizIQ ' + (r ? r.label : 'reports over time');
+}
+
+function go(view, keepFocus) {
+  history.pushState(null, '', view === ALL ? 'biziq.html' : 'biziq.html?report=' + encodeURIComponent(view));
+  render(view);
+  if (keepFocus) { document.getElementById('bizview').focus(); } else { window.scrollTo(0, 0); }
+}
+function fromUrl() {
+  var m = /[?&]report=([^&]+)/.exec(location.search);
+  return m ? decodeURIComponent(m[1]) : ALL;
+}
+
+var _view = ALL, _w = 0, _t;
+window.addEventListener('popstate', function () { render(fromUrl()); });
+window.addEventListener('resize', function () {
+  clearTimeout(_t);
+  _t = setTimeout(function () { if (chartW(false) !== _w) { _w = chartW(false); render(_view); } }, 180);
+});
+_w = chartW(false);
+render(fromUrl());
+</script>
+</body></html>

@@ -73,10 +73,12 @@ function renderInstagram(c) {
   if (!c.measured) { return mutedSection('instagram', c); }
   var s = '<section>' + sechead(meta.name, meta.color, c.source, c.window) +
     kpis(c.kpis) +
-    grid2(
-      card(c.weekly.title, vbar(c.weekly.series, meta.color, chartW(true)), c.weekly.note),
-      card(c.viewSources.title, table(c.viewSources.head, c.viewSources.rows), c.viewSources.note)
-    );
+    (c.weekly
+      ? grid2(
+          card(c.weekly.title, vbar(c.weekly.series, meta.color, chartW(true)), c.weekly.note),
+          card(c.viewSources.title, table(c.viewSources.head, c.viewSources.rows), c.viewSources.note)
+        )
+      : card(c.viewSources.title, table(c.viewSources.head, c.viewSources.rows), c.viewSources.note));
   if (c.extra) { s += cardGrid(c.extra); }
   if (c.warn) { s += '<div class="warn">' + c.warn + '</div>'; }
   if (c.footnote) { s += '<p class="sub" style="margin-top:16px">' + c.footnote + '</p>'; }
@@ -155,36 +157,6 @@ function renderRecommendations(snap) {
           '<h2 style="font-size:22px;margin:6px 0 14px">Recommendations</h2><ol class="flags">';
   snap.recommendations.forEach(function (r) { s += '<li>' + r + '</li>'; });
   return s + '</ol></section>';
-}
-
-/* ── BizIQ campaign report (vendor report — not period-scoped) ───────── */
-function renderBizIQ(B) {
-  B = B || BIZIQ;
-  return '<section>' +
-  '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap">' +
-    '<div>' +
-      '<div class="sechead"><span class="dot" style="background:var(--gold)"></span><h2>' + esc(B.title) + '</h2></div>' +
-      '<p class="sub">' + esc(B.source) + ' &nbsp;·&nbsp; reporting period: <span class="win-chip">' + esc(B.window) + '</span></p>' +
-    '</div>' +
-    '<img src="logo.png" alt="BizIQ — smart local marketing" style="height:44px;width:auto;display:block;flex:0 0 auto">' +
-  '</div>' +
-  '<p class="lead">' + B.intro + '</p>' +
-  card(B.listings.title, table(B.listings.head, B.listings.rows)) +
-  '<h3 style="font-size:15px;margin:18px 0 0;font-family:Inter,sans-serif;font-weight:700;letter-spacing:0">GMB insights</h3>' +
-  kpis(B.gmb, 3) +
-  grid2(
-    '<div class="card"><h3>' + esc(B.rankings.title) + '</h3>' +
-      table(B.rankings.head, B.rankings.rows, { numeric: function () { return false; } }) +
-      '<h3 style="margin-top:16px">' + esc(B.distribution.title) + '</h3>' +
-      table(B.distribution.head, B.distribution.rows) +
-    '</div>',
-    '<div class="card"><h3>' + esc(B.reputation.title) + '</h3>' +
-      table(B.reputation.head, B.reputation.rows) +
-      '<div class="warn">' + B.followUp + '</div>' +
-    '</div>'
-  ) +
-  '<div class="warn">' + B.warn + '</div>' +
-  '</section>';
 }
 
 function renderL10(L) {

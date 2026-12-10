@@ -38,7 +38,7 @@ const PRIVATE_IMAGES = /^\/photos\//;
 function emailList(name, dflt) {
   return (process.env[name] || dflt).split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
 }
-const REPORT_PAGES = new Set(['/', '/index.html', '/compare.html', '/twoweeks.html', '/sanctuaryci.html', '/fundraising.html', '/donors.html', '/pal-email.html', '/pal-email']);
+const REPORT_PAGES = new Set(['/', '/index.html', '/compare.html', '/twoweeks.html', '/biziq.html', '/sanctuaryci.html', '/fundraising.html', '/donors.html', '/pal-email.html', '/pal-email']);
 const COST_PAGES = new Set(['/costs.html', '/google.html', '/microsoft.html', '/microsoft-analytics.html',
   '/microsoft-savings.html', '/email.html', '/groups.html', '/teams.html', '/sharepoint.html']);
 
