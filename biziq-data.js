@@ -3,6 +3,117 @@
    portal's daily values summed into full Monday-Sunday weeks.
    Reviews are carried as counts only (no reviewer names, no review text).            */
 var BIZIQ_PORTAL = {
+ "contentCompleted": [
+  {
+   "date": "2026-11-09",
+   "type": "Blog",
+   "title": "Why Stepping Down from Residential Care to IOP Matters"
+  },
+  {
+   "date": "2026-11-09",
+   "type": "Blog",
+   "title": "What Is Residential Care at Sanctuary Recovery Centers?"
+  },
+  {
+   "date": "2026-09-28",
+   "type": "Blog",
+   "title": "A Safe Place to Begin Again: Mental Health and Co-Occurring Disorder Care for Women"
+  },
+  {
+   "date": "2026-09-28",
+   "type": "Blog",
+   "title": "Helping Teens Heal Without Falling Behind: Inside Sanctuary's Adolescent Mental Health Program"
+  },
+  {
+   "date": "2026-08-25",
+   "type": "Blog",
+   "title": "Treating the Whole Person: Why Mental Health and Substance Use Disorders Should Be Addressed Together"
+  },
+  {
+   "date": "2026-08-25",
+   "type": "Blog",
+   "title": "Adolescents Are Not Just Smaller Adults: The Unique Challenges of Residential Treatment for Teens"
+  },
+  {
+   "date": "2026-07-31",
+   "type": "Blog",
+   "title": "The Power of Lived Experience in Adolescent Recovery: Why Connection Matters"
+  },
+  {
+   "date": "2026-07-31",
+   "type": "Blog",
+   "title": "Understanding the Full Continuum of Care in Behavioral Health Recovery"
+  },
+  {
+   "date": "2026-06-18",
+   "type": "Website Core Service Page",
+   "title": "Long-Term Rehab in Phoenix, AZ"
+  },
+  {
+   "date": "2026-06-18",
+   "type": "Website Core Service Page",
+   "title": "Medication Management in Phoenix, AZ"
+  },
+  {
+   "date": "2026-06-18",
+   "type": "Website Core Service Page",
+   "title": "Reentry Programs in Phoenix, AZ"
+  },
+  {
+   "date": "2026-06-17",
+   "type": "Blog",
+   "title": "The Four C's of Addiction"
+  },
+  {
+   "date": "2026-06-17",
+   "type": "Blog",
+   "title": "The Five Stages of Addiction Recovery"
+  }
+ ],
+ "submissions": {
+  "total": 22,
+  "byStatus": {
+   "Submitted/Published": 19,
+   "Yext Error": 1,
+   "Suppressed": 2
+  },
+  "problems": [
+   {
+    "domain": "nextdoor.com",
+    "status": "Yext Error"
+   },
+   {
+    "domain": "waze.com",
+    "status": "Suppressed"
+   },
+   {
+    "domain": "yandex.com",
+    "status": "Suppressed"
+   }
+  ]
+ },
+ "projects": {
+  "total": 41,
+  "complete": 41,
+  "byPhase": {
+   "Interview": 18,
+   "Development": 15,
+   "Launch": 8
+  },
+  "first": "2026-05-26",
+  "last": "2026-07-23"
+ },
+ "liveListings": {
+  "total": 40,
+  "byValue": {
+   "Medium": 5,
+   "Low": 5,
+   "N/A": 11,
+   "Very High": 3,
+   "High": 11,
+   "Unknown": 5
+  }
+ },
  "snapshot": "2026-12-10",
  "started": "2026-05-18",
  "package": "Platinum Marketing Package",

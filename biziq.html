@@ -127,8 +127,60 @@ function page() {
         card('Google reviews by rating', vbar(stars, COLOR, W), rep.total + ' Google reviews, average ' + rep.rating + '.') +
       '</div>' +
       card('Google reviews by year posted', vbar(years, COLOR, chartW(false)), fmt(rep.byYear['2026']) + ' reviews so far in 2026.') +
+    '</section>' + more();
+}
+
+/* second half of the page: when people call, what BizIQ produced, site health, open issues */
+function more() {
+  var W = chartW(true), C = P.content, pr = P.projects, H = P.health, S = P.submissions;
+  var wd = P.gbp30.calls_by_weekday_last_quarter;
+  var wdPts = Object.keys(wd).map(function (d) { return { label: d, value: wd[d] }; });
+  var wdTotal = 0, wkend = wd.Sat + wd.Sun; wdPts.forEach(function (p) { wdTotal += p.value; });
+  var content = P.contentCompleted.map(function (c) {
+    return [day(c.date) + ', ' + c.date.slice(0, 4), c.type === 'Blog' ? 'Blog post' : 'Service page', esc(c.title)];
+  });
+  var health = [{ label: 'Desktop page speed', value: H.desktop_speed }, { label: 'Accessibility', value: H.accessibility },
+                { label: 'Best practices', value: H.best_practices }, { label: 'Mobile page speed', value: H.mobile_speed }];
+  var issues = [
+    '<b>Mobile page speed is ' + H.mobile_speed + ' out of 100.</b> Desktop is ' + H.desktop_speed + '. Most Google profile views come from phones (' +
+      fmt(P.gbp30.views.mobile_search + P.gbp30.views.mobile_maps) + ' of ' + fmt(P.gbp30.customer_views) + ' in the last 30 days).',
+    '<b>Google profile ZIP code mismatch.</b> BizIQ has 85020 on file; the Google field is blank. Flagged in every monthly report.'
+  ];
+  S.problems.forEach(function (p) {
+    issues.push('<b>' + esc(p.domain) + ' listing: ' + esc(p.status) + '.</b> ' + (S.byStatus['Submitted/Published'] || 0) + ' of ' + S.total +
+      ' data-provider submissions are published; this one is not.');
+  });
+  issues.push('<b>' + C.in_progress + ' content items show as in progress, but the portal\'s In Progress tab is empty.</b> ' +
+    'Worth asking BizIQ what the ' + C.in_progress + ' are and when they are due.');
+  issues.push('<b>' + (rep1()) + ' one-star Google reviews.</b> Ask BizIQ whether each has a response posted.');
+
+  return '<section>' + sechead('When people call', COLOR, 'source: BizIQ portal, Google Business Profile', 'last quarter, as of Dec 10, 2026') +
+      card('Calls from the Google profile by day of week', vbar(wdPts, COLOR, chartW(false)),
+        fmt(wkend) + ' of ' + fmt(wdTotal) + ' calls (' + r1(wkend / wdTotal * 100) + '%) came on a Saturday or Sunday.') +
+    '</section>' +
+
+    '<section>' + sechead('What BizIQ has produced', COLOR, 'source: BizIQ portal, Content and Projects', 'May 26 – Dec 10, 2026') +
+      kpis([
+        { lab: 'Blog posts written', num: fmt(C.blog_posts), note: 'of ' + fmt(C.ordered) + ' content items ordered' },
+        { lab: 'Service pages written', num: fmt(C.web_pages), note: 'completed Jun 18' },
+        { lab: 'Onboarding tasks completed', num: pr.complete + ' of ' + pr.total, note: day(pr.first) + ' – ' + day(pr.last) + ', 2026' }
+      ], 3) +
+      card('Content completed', table(['Date', 'Type', 'Title'], content)) +
+    '</section>' +
+
+    '<section>' + sechead('Website health', COLOR, 'source: BizIQ portal, Website Health', 'as of Dec 10, 2026') +
+      '<div class="grid2">' +
+        card('Scores out of 100', hbar(health, { W: W, color: COLOR }), 'Google\'s page scoring as shown in the BizIQ portal.') +
+        card('Links and authority', table(['Measure', 'Value'], [['Domain authority (out of 100)', fmt(H.domain_authority)],
+          ['Links to the site', fmt(H.link_count)], ['Sites linking to us', fmt(H.linking_domains)]])) +
+      '</div>' +
+    '</section>' +
+
+    '<section>' + sechead('Open items to raise with BizIQ', COLOR, 'each one is shown in the portal as of Dec 10, 2026', '') +
+      '<ol class="flags"><li>' + issues.join('</li><li>') + '</li></ol>' +
     '</section>';
 }
+function rep1() { return P.reputation.byStar['1'] || 0; }
 
 function render() {
   document.getElementById('sheet').innerHTML =
