@@ -3,6 +3,455 @@
    portal's daily values summed into full Monday-Sunday weeks.
    Reviews are carried as counts only (no reviewer names, no review text).            */
 var BIZIQ_PORTAL = {
+ "analytics": {
+  "range": "Nov 10 \u2013 Dec 10, 2026",
+  "sessions": 2029,
+  "users": 1540,
+  "pageviews": 3608,
+  "pagesPerSession": 1.78,
+  "avgTime": "00:02:41",
+  "bounce": 49.29,
+  "sources": {
+   "organic_search": 1109,
+   "direct": 799,
+   "referral": 81,
+   "organic_social": 19,
+   "unassigned": 10,
+   "ai_assistant": 9,
+   "paid_search": 3
+  },
+  "devices": {
+   "desktop": 7306,
+   "mobile": 5634,
+   "tablet": 96,
+   "smart_tv": 2
+  },
+  "cities": [
+   [
+    "Phoenix",
+    537
+   ],
+   [
+    "Los Angeles",
+    68
+   ],
+   [
+    "Council Bluffs",
+    59
+   ],
+   [
+    "Mesa",
+    51
+   ],
+   [
+    "Ashburn",
+    36
+   ],
+   [
+    "San Jose",
+    30
+   ],
+   [
+    "Scottsdale",
+    30
+   ],
+   [
+    "Chandler",
+    29
+   ],
+   [
+    "Tempe",
+    24
+   ]
+  ],
+  "referrals": [
+   [
+    "www.sanctuaryrecoverycenters.com",
+    989
+   ],
+   [
+    "Direct",
+    901
+   ],
+   [
+    "www.google.com",
+    824
+   ],
+   [
+    "www.bing.com",
+    100
+   ],
+   [
+    "sanctuaryrecoverycenters.isolvedhire.com",
+    51
+   ],
+   [
+    "search.yahoo.com",
+    13
+   ],
+   [
+    "googlequicksearchbox",
+    8
+   ],
+   [
+    "www.aocr.org",
+    6
+   ]
+  ],
+  "pages": [
+   [
+    "/",
+    1027,
+    1390
+   ],
+   [
+    "/contact",
+    23,
+    195
+   ],
+   [
+    "/about",
+    27,
+    98
+   ],
+   [
+    "/inpatient-recovery-programs",
+    16,
+    89
+   ],
+   [
+    "/our-team",
+    9,
+    83
+   ],
+   [
+    "/the-roadrunner-home",
+    5,
+    83
+   ],
+   [
+    "/intensive-outpatient-programs",
+    10,
+    71
+   ],
+   [
+    "/rose-garden",
+    12,
+    57
+   ],
+   [
+    "/sober-living-homes",
+    15,
+    56
+   ],
+   [
+    "/blossom-house",
+    7,
+    54
+   ],
+   [
+    "/for-patients",
+    1,
+    52
+   ],
+   [
+    "/how-do-you-break-an-addiction-to-someone",
+    29,
+    38
+   ],
+   [
+    "/the-friess-home",
+    3,
+    38
+   ],
+   [
+    "/thank-you",
+    0,
+    37
+   ],
+   [
+    "/the-mercer-home",
+    1,
+    36
+   ],
+   [
+    "/adolescent-mental-health-programs",
+    15,
+    35
+   ],
+   [
+    "/partial-hospitalization-programs",
+    9,
+    34
+   ],
+   [
+    "/what-are-the-3-types-of-drug-prevention-and-control",
+    17,
+    32
+   ],
+   [
+    "/reentry-program",
+    10,
+    31
+   ],
+   [
+    "/luxury-rehab-centers",
+    3,
+    31
+   ],
+   [
+    "/the-charter-oak-home",
+    2,
+    26
+   ],
+   [
+    "/providers",
+    1,
+    26
+   ],
+   [
+    "/the-rosemonte-home",
+    1,
+    26
+   ],
+   [
+    "/top-reasons-alcoholics-die",
+    19,
+    24
+   ],
+   [
+    "/addiction-treatment-memes",
+    18,
+    21
+   ]
+  ],
+  "pagesListed": 90,
+  "daily": [
+   {
+    "day": "Nov 10",
+    "sessions": 70,
+    "users": 58
+   },
+   {
+    "day": "Nov 11",
+    "sessions": 52,
+    "users": 43
+   },
+   {
+    "day": "Nov 12",
+    "sessions": 67,
+    "users": 54
+   },
+   {
+    "day": "Nov 13",
+    "sessions": 88,
+    "users": 75
+   },
+   {
+    "day": "Nov 14",
+    "sessions": 33,
+    "users": 26
+   },
+   {
+    "day": "Nov 15",
+    "sessions": 40,
+    "users": 32
+   },
+   {
+    "day": "Nov 16",
+    "sessions": 66,
+    "users": 54
+   },
+   {
+    "day": "Nov 17",
+    "sessions": 82,
+    "users": 64
+   },
+   {
+    "day": "Nov 18",
+    "sessions": 79,
+    "users": 65
+   },
+   {
+    "day": "Nov 19",
+    "sessions": 67,
+    "users": 56
+   },
+   {
+    "day": "Nov 20",
+    "sessions": 72,
+    "users": 62
+   },
+   {
+    "day": "Nov 21",
+    "sessions": 42,
+    "users": 34
+   },
+   {
+    "day": "Nov 22",
+    "sessions": 29,
+    "users": 24
+   },
+   {
+    "day": "Nov 23",
+    "sessions": 95,
+    "users": 80
+   },
+   {
+    "day": "Nov 24",
+    "sessions": 74,
+    "users": 55
+   },
+   {
+    "day": "Nov 25",
+    "sessions": 78,
+    "users": 56
+   },
+   {
+    "day": "Nov 26",
+    "sessions": 34,
+    "users": 27
+   },
+   {
+    "day": "Nov 27",
+    "sessions": 56,
+    "users": 50
+   },
+   {
+    "day": "Nov 28",
+    "sessions": 36,
+    "users": 27
+   },
+   {
+    "day": "Nov 29",
+    "sessions": 55,
+    "users": 44
+   },
+   {
+    "day": "Nov 30",
+    "sessions": 76,
+    "users": 65
+   },
+   {
+    "day": "Dec 1",
+    "sessions": 66,
+    "users": 54
+   },
+   {
+    "day": "Dec 2",
+    "sessions": 69,
+    "users": 55
+   },
+   {
+    "day": "Dec 3",
+    "sessions": 87,
+    "users": 71
+   },
+   {
+    "day": "Dec 4",
+    "sessions": 121,
+    "users": 95
+   },
+   {
+    "day": "Dec 5",
+    "sessions": 34,
+    "users": 27
+   },
+   {
+    "day": "Dec 6",
+    "sessions": 53,
+    "users": 46
+   },
+   {
+    "day": "Dec 7",
+    "sessions": 91,
+    "users": 74
+   },
+   {
+    "day": "Dec 8",
+    "sessions": 115,
+    "users": 84
+   },
+   {
+    "day": "Dec 9",
+    "sessions": 103,
+    "users": 88
+   }
+  ]
+ },
+ "reviewsDetail": {
+  "cumulativeYearEnd": {
+   "2022": 4,
+   "2023": 16,
+   "2024": 32,
+   "2026": 65
+  },
+  "byMonth2026": {
+   "2026-12": 1,
+   "2026-11": 1,
+   "2026-10": 1,
+   "2026-09": 3,
+   "2026-08": 4,
+   "2026-07": 2,
+   "2026-06": 3,
+   "2026-05": 1,
+   "2026-04": 5,
+   "2026-03": 1,
+   "2026-02": 1
+  },
+  "byYearStar": {
+   "2026": {
+    "5": 20,
+    "1": 2,
+    "4": 1
+   },
+   "2025": {
+    "5": 9,
+    "1": 1
+   },
+   "2024": {
+    "5": 16
+   },
+   "2023": {
+    "5": 8,
+    "1": 3,
+    "2": 1
+   },
+   "2022": {
+    "5": 4
+   }
+  },
+  "low": [
+   {
+    "date": "2026-11-30",
+    "stars": 1
+   },
+   {
+    "date": "2026-02-28",
+    "stars": 1
+   },
+   {
+    "date": "2025-03-21",
+    "stars": 1
+   },
+   {
+    "date": "2023-10-26",
+    "stars": 1
+   },
+   {
+    "date": "2023-08-07",
+    "stars": 2
+   },
+   {
+    "date": "2023-04-25",
+    "stars": 1
+   },
+   {
+    "date": "2023-02-04",
+    "stars": 1
+   }
+  ]
+ },
  "keywords": [
   {
    "keyword": "detox center 85020",
