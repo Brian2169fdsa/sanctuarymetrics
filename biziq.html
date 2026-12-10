@@ -182,18 +182,153 @@ function more() {
 }
 function rep1() { return P.reputation.byStar['1'] || 0; }
 
-function render() {
-  document.getElementById('sheet').innerHTML =
-    pageHeader('BizIQ Reports', 'Since launch &nbsp;·&nbsp; Internal / Confidential', 'BizIQ portal as of Dec 10, 2026', 'biziq') +
-    page() + pageFooter('BizIQ marketing portal and monthly reports');
-  applyDataLabels();
+/* ── one page per BizIQ monthly report (?report=YYYY-MM) ─────────────── */
+var ALL = 'all';
+var FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function monthName(ym) { return FULL[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4); }
+function monthIdx(ym) { for (var i = 0; i < P.monthly.length; i++) { if (P.monthly[i].month === ym) { return i; } } return -1; }
+var GBP = [
+  { key: 'gbp_search_views', lab: 'Google search views' },
+  { key: 'gbp_maps_views', lab: 'Google Maps views' },
+  { key: 'gbp_website_clicks', lab: 'Website clicks from Google' },
+  { key: 'gbp_calls', lab: 'Calls from Google' },
+  { key: 'gbp_direction_requests', lab: 'Direction requests' }
+];
+function signed(a, b) {
+  if (a === null || b === null || b === undefined || !b) { return '—'; }
+  var d = pct(a, b);
+  return (d > 0 ? '▲ ' : (d < 0 ? '▼ ' : '')) + r1(Math.abs(d)) + '%';
 }
-var _w = 0, _t;
+function viewBar(current) {
+  var s = '<div class="periodbar"><label for="bizview">View</label><select id="bizview" aria-label="BizIQ view">' +
+          '<option value="' + ALL + '"' + (current === ALL ? ' selected' : '') + '>Since launch — all months</option>';
+  P.monthly.slice().reverse().forEach(function (m) {
+    s += '<option value="' + m.month + '"' + (m.month === current ? ' selected' : '') + '>' + monthName(m.month) + ' report</option>';
+  });
+  return s + '</select><span class="meta">' + P.monthly.length + ' monthly reports from BizIQ.</span></div>';
+}
+function reportLinks() {
+  var list = '';
+  P.monthly.slice().reverse().forEach(function (m) {
+    var bits = [];
+    if (m.gbp_calls !== null) { bits.push(fmt(m.gbp_calls) + ' calls'); }
+    if (m.gbp_search_views !== null) { bits.push(fmt(m.gbp_search_views) + ' search views'); }
+    if (m.month === '2026-05') { bits.push('setup month'); }
+    list += '<li><a href="biziq.html?report=' + m.month + '" data-report="' + m.month + '"><b>' + monthName(m.month) + ' report</b></a>' +
+            (bits.length ? ' — ' + bits.join(' · ') : '') + '</li>';
+  });
+  return '<section>' + sechead('The monthly reports', COLOR, 'open any month on its own page', '') +
+    '<ol class="flags">' + list + '</ol></section>';
+}
+function monthPage(ym) {
+  var i = monthIdx(ym), m = P.monthly[i], prev = i > 0 ? P.monthly[i - 1] : null, june = P.monthly[1];
+  var setup = ym === '2026-05', W = chartW(true), name = monthName(ym), prevName = prev ? mon(prev.month) : '';
+  var hasPrev = prev && prev.gbp_calls !== null;
+  var tiles = [], rows = [];
+  GBP.forEach(function (g) {
+    var v = m[g.key];
+    if (v === null) { return; }
+    var t = { lab: g.lab, num: fmt(v) };
+    if (hasPrev && prev[g.key]) {
+      var c = chg(v, prev[g.key], 'vs. ' + fmt(prev[g.key]) + ' in ' + prevName);
+      t.chg = c.chg; t.dir = c.dir; t.note = c.note;
+    } else if (!setup) { t.note = 'first month BizIQ reported'; }
+    tiles.push(t);
+    rows.push([g.lab, fmt(v), hasPrev ? fmt(prev[g.key]) : '—', hasPrev ? signed(v, prev[g.key]) : '—',
+               i > 1 ? signed(v, june[g.key]) : '—']);
+  });
+  var sess = P.siteSessionsByMonth[ym];
+  var standing = [
+    { lab: 'Directories listing us', num: m.directories_listed === null ? '—' : fmt(m.directories_listed),
+      note: m.directories_listed === null ? 'this report shows today\'s total, not the total at the time' : 'as stated in this report' },
+    { lab: 'Google reviews, total', num: m.total_reviews === null ? '—' : fmt(m.total_reviews),
+      note: m.total_reviews === null ? 'this report shows today\'s total, not the total at the time'
+            : (m.new_reviews_last_90d !== null ? fmt(m.new_reviews_last_90d) + ' new in the prior 90 days' : 'as stated in this report') },
+    { lab: 'Star rating', num: m.star_rating ? m.star_rating.toFixed(1) : '—', note: m.star_rating ? 'as stated in this report' : 'no reviews counted yet' }
+  ];
+  if (sess !== undefined) {
+    standing.push({ lab: 'Website sessions, all sources', num: fmt(sess),
+      note: 'Google Analytics, whole site' + (ym === '2026-06' ? ' (tracking began partway through June)' : '') });
+  }
+  /* charts: every month up to and including this one */
+  function upTo(key) {
+    var pts = [];
+    P.monthly.slice(1, i + 1).forEach(function (x) { if (x[key] !== null) { pts.push({ label: mon(x.month), value: x[key] }); } });
+    return pts;
+  }
+  var charts = '';
+  if (i > 1) {
+    charts = '<section>' + sechead('How ' + mon(ym) + ' compares', COLOR, 'source: BizIQ monthly reports', 'Jun – ' + mon(ym) + ' 2026') +
+      '<div class="grid2">' + card('Calls from the Google profile', vbar(upTo('gbp_calls'), COLOR, W)) +
+        card('Google search views', vbar(upTo('gbp_search_views'), COLOR, W)) + '</div>' +
+      '<div class="grid2">' + card('Website clicks from the Google profile', vbar(upTo('gbp_website_clicks'), COLOR, W)) +
+        card('Direction requests', vbar(upTo('gbp_direction_requests'), COLOR, W)) + '</div></section>';
+  }
+  var checks = [
+    ['Website security', 'SSL, HTTPS, viruses', { tag: 'hi', text: 'Secure' }],
+    ['Technical SEO', 'Robots file, sitemap, redirect', { tag: 'hi', text: 'Verified' }],
+    ['Website optimization', 'Title, description, page speed', { tag: 'hi', text: 'Optimized' }],
+    ['Google profile accuracy', 'Name, address, city, state, phone, hours, URL, category', { tag: 'hi', text: 'Accurate' }],
+    ['Google profile accuracy', 'ZIP code: BizIQ has 85020, Google field is blank', { tag: 'lo', text: 'Mismatch' }]
+  ];
+  var nav = '<p class="sub" style="margin-top:14px">' +
+    (i > 0 ? '<a href="biziq.html?report=' + P.monthly[i - 1].month + '" data-report="' + P.monthly[i - 1].month + '">← ' + monthName(P.monthly[i - 1].month) + '</a> &nbsp;·&nbsp; ' : '') +
+    '<a href="biziq.html" data-report="' + ALL + '">All months</a>' +
+    (i < P.monthly.length - 1 ? ' &nbsp;·&nbsp; <a href="biziq.html?report=' + P.monthly[i + 1].month + '" data-report="' + P.monthly[i + 1].month + '">' + monthName(P.monthly[i + 1].month) + ' →</a>' : '') + '</p>';
+
+  return '<section>' +
+      '<div class="eyebrow">BizIQ · Local Search Monthly Marketing Report</div>' +
+      '<h2 style="font-size:26px;margin:6px 0 0">' + name + '</h2>' +
+      '<p class="lead">' + (setup
+        ? 'BizIQ started on <b>May 18, 2026</b>, so this was the setup month. The report states the starting point: <b>' +
+          fmt(m.directories_listed) + ' directories</b>, no reviews counted, and no Google profile activity measured yet.'
+        : 'Figures from BizIQ\'s ' + name + ' report' + (hasPrev ? ', each compared with <b>' + monthName(prev.month) + '</b>.' : '. This is the first full month BizIQ measured, so there is no earlier month to compare with.')) + '</p>' +
+      (tiles.length > 1 ? kpis(tiles, 3) : '') +
+    '</section>' +
+    (setup ? '' : '<section>' + sechead('Google Business Profile', COLOR, 'source: BizIQ ' + name + ' report', name) +
+      card('This month against the month before', table(['Measure', mon(ym), hasPrev ? prevName : 'Month before', 'Change', 'Change since Jun'], rows),
+        'Website clicks are clicks from the Google profile to the site, not total site traffic.') + '</section>') +
+    '<section>' + sechead('Listings, reviews and site traffic', COLOR, 'source: BizIQ ' + name + ' report and portal', name) +
+      kpis(standing, standing.length > 3 ? 4 : 3) + '</section>' +
+    charts +
+    (setup ? '' : '<section>' + sechead('Checks in the monthly report', COLOR, 'the status BizIQ\'s monthly reports give each item', '') +
+      card('', table(['Area', 'What is checked', 'Status'], checks),
+        'Status as recorded from BizIQ\'s monthly reports in the Dec 10, 2026 capture; the ZIP mismatch is flagged every month.') + '</section>') +
+    '<section>' + nav + '</section>';
+}
+
+function render(view) {
+  if (view !== ALL && monthIdx(view) < 0) { view = ALL; }
+  _view = view;
+  var one = view !== ALL;
+  document.getElementById('sheet').innerHTML =
+    pageHeader('BizIQ Reports', (one ? monthName(view) + ' report' : 'Since launch') + ' &nbsp;·&nbsp; Internal / Confidential',
+      'BizIQ portal as of Dec 10, 2026', 'biziq') +
+    viewBar(view) + (one ? monthPage(view) : page() + reportLinks()) +
+    pageFooter('BizIQ marketing portal and monthly reports');
+  applyDataLabels();
+  document.getElementById('bizview').addEventListener('change', function () { go(this.value, true); });
+  Array.prototype.forEach.call(document.querySelectorAll('a[data-report]'), function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); go(a.getAttribute('data-report'), false); });
+  });
+  document.title = 'Sanctuary Recovery Centers — BizIQ ' + (one ? monthName(view) + ' report' : 'reports');
+}
+function go(view, keepFocus) {
+  history.pushState(null, '', view === ALL ? 'biziq.html' : 'biziq.html?report=' + encodeURIComponent(view));
+  render(view);
+  if (keepFocus) { document.getElementById('bizview').focus(); } else { window.scrollTo(0, 0); }
+}
+function fromUrl() {
+  var m = /[?&]report=([^&]+)/.exec(location.search);
+  return m ? decodeURIComponent(m[1]) : ALL;
+}
+var _view = ALL, _w = 0, _t;
+window.addEventListener('popstate', function () { render(fromUrl()); });
 window.addEventListener('resize', function () {
   clearTimeout(_t);
-  _t = setTimeout(function () { if (chartW(false) !== _w) { _w = chartW(false); render(); } }, 180);
+  _t = setTimeout(function () { if (chartW(false) !== _w) { _w = chartW(false); render(_view); } }, 180);
 });
 _w = chartW(false);
-render();
+render(fromUrl());
 </script>
 </body></html>
