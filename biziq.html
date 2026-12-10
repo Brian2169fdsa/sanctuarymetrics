@@ -118,7 +118,7 @@ function page() {
       '<div class="grid2">' +
         card('Keywords on page 1, by week', trend(weeklyPts(rw, 'page1'), COLOR, W), 'Count of tracked searches where we appear on the first page of Google.') +
         card('Where our results rank now', vbar(distPts, COLOR, W), 'Results by Google position on Dec 9, across search and maps result types.') +
-      '</div>' +
+      '</div>' + more_link('rankings', 'See every keyword and where it ranks →') +
     '</section>' +
 
     '<section>' + sechead('Listings and reviews', COLOR, 'source: BizIQ portal', 'as of Dec 10, 2026') +
@@ -126,6 +126,7 @@ function page() {
         card('Directories that list us', trend(lk.map(function (m) { return { label: mon(m), value: L[m] }; }), COLOR, W), 'Business directories found with our listing, by month.') +
         card('Google reviews by rating', vbar(stars, COLOR, W), rep.total + ' Google reviews, average ' + rep.rating + '.') +
       '</div>' +
+      more_link('listings', 'See every directory that lists us →') +
       card('Google reviews by year posted', vbar(years, COLOR, chartW(false)), fmt(rep.byYear['2026']) + ' reviews so far in 2026.') +
     '</section>' + more();
 }
@@ -202,6 +203,7 @@ function signed(a, b) {
 function viewBar(current) {
   var s = '<div class="periodbar"><label for="bizview">View</label><select id="bizview" aria-label="BizIQ view">' +
           '<option value="' + ALL + '"' + (current === ALL ? ' selected' : '') + '>Since launch — all months</option>';
+  EXTRA.forEach(function (x) { s += '<option value="' + x.id + '"' + (x.id === current ? ' selected' : '') + '>' + x.label + '</option>'; });
   P.monthly.slice().reverse().forEach(function (m) {
     s += '<option value="' + m.month + '"' + (m.month === current ? ' selected' : '') + '>' + monthName(m.month) + ' report</option>';
   });
@@ -297,21 +299,155 @@ function monthPage(ym) {
     '<section>' + nav + '</section>';
 }
 
+/* ── detail views: keyword rankings and directory listings ───────────── */
+function more_link(id, text) {
+  return '<p class="sub" style="margin:10px 0 14px"><a href="biziq.html?report=' + id + '" data-report="' + id + '"><b>' + text + '</b></a></p>';
+}
+function back() {
+  return '<section><p class="sub" style="margin-top:14px"><a href="biziq.html" data-report="' + ALL + '">← Back to the since-launch view</a></p></section>';
+}
+/* rank and its week-on-week change in one cell; "-" from the tracker means not ranked / no change */
+function rankCell(rank, change) {
+  if (rank === '-') { return '<span style="color:var(--muted)">—</span>'; }
+  var r = esc(rank).replace(/\s*\(also[^)]*\)/, ' <span style="color:var(--muted);font-size:11px">+ more</span>');
+  var m = /^([+-])(\d+)$/.exec(change);
+  if (m) {
+    r += ' <span style="font-size:11.5px;font-weight:600;color:' + (m[1] === '+' ? '#2E8B6F' : '#C0492B') + '">' + (m[1] === '+' ? '▲' : '▼') + m[2] + '</span>';
+  } else if (change !== '-') {
+    r += ' <span style="font-size:11px;color:var(--muted)">(' + esc(change) + ')</span>';
+  }
+  return r;
+}
+function firstRank(cell) { var m = /^\d+/.exec(cell); return m ? +m[0] : null; }
+function rankingsPage() {
+  var R = P.rankings, W = chartW(true), rw = P.rankingsWeekly, rLast = rw[rw.length - 1];
+  var top3 = 0, top10 = 0, pack = 0, up = 0, down = 0;
+  P.keywords.forEach(function (k) {
+    var best = null;
+    [0, 2].forEach(function (c) { var v = firstRank(k.cells[c]); if (v !== null && (best === null || v < best)) { best = v; } });
+    if (best !== null && best <= 3) { top3++; }
+    if (best !== null && best <= 10) { top10++; }
+    if (k.cells[4] !== '-') { pack++; }
+    [1, 3, 5, 7].forEach(function (c) { if (/^\+\d+$/.test(k.cells[c])) { up++; } else if (/^-\d+$/.test(k.cells[c])) { down++; } });
+  });
+  var total = P.keywords.length + P.keywordsNotRanked.length;
+  var rows = P.keywords.map(function (k) {
+    var c = k.cells;
+    return [esc(k.keyword), rankCell(c[0], c[1]), rankCell(c[2], c[3]), rankCell(c[4], c[5]), rankCell(c[6], c[7])];
+  });
+  var full = P.positionHistory.filter(function (d) { return !d.partial; });
+  var histRows = full.map(function (d) { return [d.date].concat(d.counts.map(function (n) { return fmt(n); })); });
+  var topPts = full.map(function (d) { return { label: d.date, value: d.counts[0] + d.counts[1] }; });
+  var miss = P.keywordsNotRanked.map(function (k) { return [esc(k)]; });
+
+  return '<section>' +
+      '<div class="eyebrow">BizIQ · rank tracker</div>' +
+      '<h2 style="font-size:26px;margin:6px 0 0">Keyword rankings on Google</h2>' +
+      '<p class="lead">BizIQ tracks <b>' + total + ' searches</b> for us on Google, most in both a Phoenix and an 85020 version. ' +
+        'This is the tracker\'s report of <b>Dec 9, 2026</b>, compared with Dec 2.</p>' +
+      kpis([
+        { lab: 'Searches where we rank in the top 3', num: fmt(top3), note: 'of ' + total + ' tracked · desktop or mobile results' },
+        { lab: 'Searches where we rank on page 1', num: fmt(top10), note: 'top 10 · desktop or mobile results' },
+        { lab: 'Searches where we are in the map pack', num: fmt(pack), note: 'the three-business map box · coverage ' + R.local_pack_coverage_pct + '%' },
+        { lab: 'Average Google position', num: String(R.average_google_position), chg: '▲ improved ' + R.avg_position_change, dir: 'up', note: 'vs. Dec 2' },
+        { lab: 'Positions that moved up this week', num: fmt(up), note: fmt(down) + ' moved down' },
+        { lab: 'Searches with no top-50 ranking', num: fmt(P.keywordsNotRanked.length), note: 'listed at the bottom of this page' }
+      ], 3) +
+    '</section>' +
+
+    '<section>' + sechead('Every tracked search', COLOR, 'source: BizIQ rank tracker', 'Dec 9 vs. Dec 2, 2026') +
+      card('Where we rank, by search and result type', table(['Search', 'Desktop', 'Mobile', 'Map pack', 'Maps list'], rows,
+          { numeric: function (i) { return i > 0; } }),
+        'The number is our position on Google; the arrow is the change since Dec 2. A dash means not ranked in that result type. ' +
+        '"+ more" means the site also appears lower on the same page of results.') +
+    '</section>' +
+
+    '<section>' + sechead('Rankings over time', COLOR, 'source: BizIQ portal', '') +
+      '<div class="grid2">' +
+        card('Results ranked #1 to #5, by week', trend(topPts, COLOR, W), 'Count of results across all four result types, ' + full[0].date + ' – ' + full[full.length - 1].date + '.') +
+        card('Keywords on page 1, by week', trend(weeklyPts(rw, 'page1'), COLOR, W), day(rw[0].week) + ' – ' + day(rLast.week) + '. ' + fmt(rLast.page1) + ' in the latest week.') +
+      '</div>' +
+      card('Results by position, each weekly run', table(['Week', '#1', '#2–5', '#6–10', '#11–20', '#21–50', '#51+'], histRows),
+        'Two partial tracker runs (Nov 8 and Dec 8) are left out because they counted only a few results.') +
+    '</section>' +
+
+    '<section>' + sechead('Searches where we do not rank yet', COLOR, 'no top-50 position in any result type on Dec 9', '') +
+      card('', table(['Search'], miss), 'Worth raising with BizIQ: most are broad counseling and mental health terms.') +
+    '</section>' + back();
+}
+function listingsPage() {
+  var W = chartW(true), L = P.listings.by_month, lk = Object.keys(L), S = P.submissions;
+  function cnt(list, col) {
+    var o = {}; list.forEach(function (r) { o[r[col]] = (o[r[col]] || 0) + 1; });
+    return o;
+  }
+  function tidy(v) { return v === '' || v === 'N/A' || v === 'Unknown' ? '—' : esc(v); }
+  var order = ['Very High', 'High', 'Medium', 'Low'];
+  var all = P.listingsLive.concat(P.listingsOther), byVal = cnt(all, 2);
+  var valPts = order.map(function (v) { return { label: v, value: byVal[v] || 0 }; });
+  var unrated = all.length - valPts.reduce(function (t, p) { return t + p.value; }, 0);
+  function rowsOf(list) { return list.map(function (r) { return [esc(r[0]), tidy(r[1]), tidy(r[2]), tidy(r[3])]; }); }
+  var subRows = P.listingsSubmissions.map(function (r) {
+    return [esc(r[0]), tidy(r[1]), tidy(r[3]), { tag: r[4] === 'Submitted/Published' ? 'hi' : 'lo', text: r[4] === 'Submitted/Published' ? 'Published' : r[4] }];
+  });
+  var head = ['Directory', 'Type', 'Listing value', 'Domain authority'];
+
+  return '<section>' +
+      '<div class="eyebrow">BizIQ · local listings</div>' +
+      '<h2 style="font-size:26px;margin:6px 0 0">Directories that list us</h2>' +
+      '<p class="lead">BizIQ reports <b>' + fmt(P.listings.directories_live) + ' directories</b> carrying our listing, up from <b>' + L[lk[0]] +
+        '</b> in ' + mon(lk[0]) + '. The portal names them in three lists, shown in full below, as of <b>Dec 10, 2026</b>.</p>' +
+      kpis([
+        { lab: 'Directories listing us', num: fmt(P.listings.directories_live), chg: '▲ from ' + L[lk[0]], dir: 'up', note: 'in ' + mon(lk[0]) + ', the setup month' },
+        { lab: 'Managed listings, live', num: fmt(P.listingsLive.length), note: 'kept in sync by BizIQ · all live' },
+        { lab: 'Data-provider submissions published', num: (S.byStatus['Submitted/Published'] || 0) + ' of ' + S.total, note: S.problems.length + ' with a problem' },
+        { lab: 'Other directories found', num: fmt(P.listingsOther.length), note: 'where the business also appears' }
+      ], 4) +
+    '</section>' +
+
+    '<section>' + sechead('Growth and quality', COLOR, 'source: BizIQ portal, Local Listings', mon(lk[0]) + ' – ' + mon(lk[lk.length - 1]) + ' 2026') +
+      '<div class="grid2">' +
+        card('Directories that list us, by month', trend(lk.map(function (m) { return { label: mon(m), value: L[m] }; }), COLOR, W)) +
+        card('Named directories by listing value', hbar(valPts, { W: W, color: COLOR }),
+          'BizIQ\'s own rating of how much each directory matters. ' + unrated + ' of the ' + all.length + ' named directories have no rating.') +
+      '</div>' +
+    '</section>' +
+
+    '<section>' + sechead('Data-provider submissions', COLOR, S.problems.length + ' of ' + S.total + ' are not published', '') +
+      card('', table(['Directory', 'Type', 'Domain authority', 'Status'], subRows),
+        'Raise the ' + S.problems.length + ' that are not published with BizIQ.') +
+    '</section>' +
+
+    '<section>' + sechead('Managed listings', COLOR, P.listingsLive.length + ' listings BizIQ keeps in sync, all live', '') +
+      card('', table(head, rowsOf(P.listingsLive))) +
+    '</section>' +
+
+    '<section>' + sechead('Other directories where we appear', COLOR, P.listingsOther.length + ' found by BizIQ', '') +
+      card('', table(head, rowsOf(P.listingsOther)), 'Domain authority is a 0–100 score of how strong the directory\'s own site is.') +
+    '</section>' + back();
+}
+var EXTRA = [
+  { id: 'rankings', label: 'Keyword rankings', fn: rankingsPage },
+  { id: 'listings', label: 'Directory listings', fn: listingsPage }
+];
+
 function render(view) {
-  if (view !== ALL && monthIdx(view) < 0) { view = ALL; }
+  var extra = null;
+  EXTRA.forEach(function (x) { if (x.id === view) { extra = x; } });
+  if (view !== ALL && !extra && monthIdx(view) < 0) { view = ALL; }
   _view = view;
-  var one = view !== ALL;
+  var one = view !== ALL && !extra;
   document.getElementById('sheet').innerHTML =
-    pageHeader('BizIQ Reports', (one ? monthName(view) + ' report' : 'Since launch') + ' &nbsp;·&nbsp; Internal / Confidential',
+    pageHeader('BizIQ Reports', (extra ? extra.label : (one ? monthName(view) + ' report' : 'Since launch')) + ' &nbsp;·&nbsp; Internal / Confidential',
       'BizIQ portal as of Dec 10, 2026', 'biziq') +
-    viewBar(view) + (one ? monthPage(view) : page() + reportLinks()) +
+    viewBar(view) + (extra ? extra.fn() : (one ? monthPage(view) : page() + reportLinks())) +
     pageFooter('BizIQ marketing portal and monthly reports');
   applyDataLabels();
   document.getElementById('bizview').addEventListener('change', function () { go(this.value, true); });
   Array.prototype.forEach.call(document.querySelectorAll('a[data-report]'), function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); go(a.getAttribute('data-report'), false); });
   });
-  document.title = 'Sanctuary Recovery Centers — BizIQ ' + (one ? monthName(view) + ' report' : 'reports');
+  document.title = 'Sanctuary Recovery Centers — BizIQ ' + (extra ? extra.label.toLowerCase() : (one ? monthName(view) + ' report' : 'reports'));
 }
 function go(view, keepFocus) {
   history.pushState(null, '', view === ALL ? 'biziq.html' : 'biziq.html?report=' + encodeURIComponent(view));
