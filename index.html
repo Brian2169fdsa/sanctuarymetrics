@@ -159,6 +159,17 @@ function renderRecommendations(snap) {
   return s + '</ol></section>';
 }
 
+/* BizIQ has its own page (biziq.html); the report only links to it */
+function bizIQLink() {
+  return '<section>' +
+    '<div class="sechead"><span class="dot" style="background:var(--gold)"></span><h2>BizIQ campaign reports</h2></div>' +
+    '<p class="sub">Local search, Google Business Profile, rankings and reviews now have their own page, with every BizIQ ' +
+      'report and the change over time.</p>' +
+    '<a class="btn" href="biziq.html" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:6px">' +
+      'Open the BizIQ reports →</a>' +
+  '</section>';
+}
+
 function renderL10(L) {
   L = L || L10;
   return '<section><div class="eyebrow">L10 meeting</div>' +
@@ -196,7 +207,7 @@ function render(id) {
     renderInstagram(ch.instagram) +
     renderLinkedIn(ch.linkedin) +
     renderRecommendations(snap) +
-    renderBizIQ(snap.biziq) +
+    bizIQLink() +
     renderL10(snap.l10) +
     pageFooter(snap.dataLine);
 
