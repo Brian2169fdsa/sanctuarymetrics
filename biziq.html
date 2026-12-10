@@ -5,6 +5,45 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="report.css">
+<style>
+/* phone layout for the BizIQ views */
+.kpi,.card,.grid2>*{min-width:0}
+.kpi .lab,.kpi .note,td,th,.flags li{overflow-wrap:anywhere}
+a.golink{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;font-weight:600}
+.flags li a[data-report]{display:flex;align-items:center;min-height:32px}
+.navrow{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px}
+@media (max-width:720px){
+  .periodbar{padding-left:20px;padding-right:20px}
+  .periodbar select{min-height:44px;font-size:16px;flex:1 1 200px;max-width:100%}
+  .periodbar .meta{margin-left:0;flex-basis:100%}
+  a.golink{display:flex;justify-content:center;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:10px;
+    background:#fff;text-decoration:none;text-align:center}
+  .navrow a.golink{flex:1 1 140px}
+  .flags li a[data-report]{min-height:44px}
+}
+@media (max-width:359px){.kpis{grid-template-columns:1fr}}
+/* phone tables: a compact list, or a real table that scrolls sideways */
+.plist{margin:0;padding:0;list-style:none}
+.plist li{padding:11px 2px;border-bottom:1px solid var(--line)}
+.plist li:last-child{border-bottom:0}
+.plist .pt{font-size:14px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.plist .ps{display:flex;flex-wrap:wrap;gap:3px 14px;margin-top:4px;font-size:13px;color:var(--ink)}
+.plist .ps i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-right:5px}
+.swipe{display:none}
+@media (max-width:560px){
+  .tw.keep{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -6px;padding-bottom:4px}
+  .tw.keep table{display:table;width:auto;min-width:100%;border-collapse:collapse}
+  .tw.keep thead{position:static;display:table-header-group}
+  .tw.keep tbody{display:table-row-group}
+  .tw.keep tr{display:table-row;border:0;border-radius:0;margin:0;background:none}
+  .tw.keep th,.tw.keep td{display:table-cell;width:auto;white-space:nowrap;padding:9px 10px;font-size:13px;text-align:right;
+    border:0;border-bottom:1px solid var(--line);overflow-wrap:normal}
+  .tw.keep th{font-size:10px}
+  .tw.keep td::before{content:none}
+  .tw.keep th:first-child,.tw.keep td:first-child{position:sticky;left:0;background:#f5f8fa;text-align:left;font-weight:600;z-index:1}
+  .swipe{display:block;font-size:11.5px;color:var(--muted);margin:0 0 6px}
+}
+</style>
 </head>
 <body><div class="sheet" id="sheet"></div>
 <script src="data.js"></script>
@@ -18,6 +57,57 @@
 var P = BIZIQ_PORTAL;
 var COLOR = CHANNEL_META.biziq.color;
 var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+/* phone-safe versions of the shared chart and tile helpers */
+function narrow() { return document.documentElement.clientWidth <= 720; }
+var _kpis = kpis, _trend = trend, _vbar = vbar;
+kpis = function (list, cols) { return _kpis(list, narrow() ? 0 : cols); };
+/* drop points (always keeping the latest) until the axis labels have room */
+trend = function (pts, color, W) {
+  var n = pts.length, longest = 0;
+  pts.forEach(function (p) { longest = Math.max(longest, String(p.label).length, fmt(p.value).length + 1); });
+  var need = longest * 6.4 + 8, pad = isCompact(W) ? 26 : 46;
+  var maxN = Math.max(2, Math.floor((W - pad * 2) / need) + 1);
+  if (n > maxN) {
+    var step = Math.ceil((n - 1) / (maxN - 1));
+    pts = pts.filter(function (p, i) { return (n - 1 - i) % step === 0; });
+  }
+  return _trend(pts, color, W);
+};
+/* shorten bar labels that would run into their neighbours */
+vbar = function (pts, color, W) {
+  var slot = W / (pts.length || 1), chars = Math.floor((slot - 4) / 6.4);
+  var longest = 0; pts.forEach(function (p) { longest = Math.max(longest, String(p.label).length); });
+  if (longest > chars) {
+    pts = pts.map(function (p) {
+      var l = String(p.label).replace(/ stars?$/, '★').replace(/^#/, '');
+      return { label: l.length > chars ? l.slice(0, Math.max(1, chars)) : l, value: p.value };
+    });
+  }
+  return _vbar(pts, color, W);
+};
+/* tables on a phone: opts.phone 'scroll' keeps a real table that swipes sideways (number grids);
+   anything else becomes a compact list with opts.title as the heading column */
+var _table = table;
+table = function (head, rows, opts) {
+  opts = opts || {};
+  if (document.documentElement.clientWidth > 560) { return _table(head, rows, opts); }
+  if (opts.phone === 'scroll') {
+    return '<p class="swipe">Swipe sideways to see every column →</p>' + _table(head, rows, opts).replace('<div class="tw">', '<div class="tw keep">');
+  }
+  var t = opts.title || 0;
+  function cell(c) { return c && typeof c === 'object' && c.tag ? '<span class="tag ' + c.tag + '">' + esc(c.text) + '</span>' : c; }
+  var s = '<ul class="plist">';
+  rows.forEach(function (row) {
+    s += '<li><div class="pt">' + cell(row[t]) + '</div>';
+    var sub = '';
+    row.forEach(function (c, i) {
+      if (i === t || (opts.skipDash && c === '—')) { return; }
+      sub += '<span>' + (head.length > 2 || opts.labels ? '<i>' + esc(head[i]) + '</i>' : '') + cell(c) + '</span>';
+    });
+    s += (sub ? '<div class="ps">' + sub + '</div>' : '') + '</li>';
+  });
+  return s + '</ul>';
+};
 function mon(ym) { return MON[+ym.slice(5, 7) - 1]; }
 function day(iso) { return MON[+iso.slice(5, 7) - 1] + ' ' + (+iso.slice(8, 10)); }
 function pct(a, b) { return b ? (a - b) / b * 100 : 0; }
@@ -31,15 +121,9 @@ function monthly(key) {
   P.monthly.forEach(function (m) { if (m[key] !== null && m.month !== '2026-05') { pts.push({ label: mon(m.month), value: m[key] }); } });
   return pts;
 }
-/* weekly points; on a phone every other week is drawn so labels stay legible */
+/* weekly points; trend() thins them when the chart is too narrow for every label */
 function weeklyPts(list, key) {
-  var pts = list.map(function (w) { return { label: day(w.week), value: w[key] }; });
-  if (isCompact(chartW(true)) && pts.length > 8) {
-    pts = pts.filter(function (p, i) { return (pts.length - 1 - i) % 3 === 0; });
-  } else if (pts.length > 14) {
-    pts = pts.filter(function (p, i) { return (pts.length - 1 - i) % 2 === 0; });
-  }
-  return pts;
+  return list.map(function (w) { return { label: day(w.week), value: w[key] }; });
 }
 function sum(list, key) { var t = 0; list.forEach(function (x) { t += x[key]; }); return t; }
 
@@ -96,7 +180,7 @@ function page() {
         card('Website clicks from the Google profile', vbar(monthly('gbp_website_clicks'), COLOR, W), 'Not total site traffic: only clicks from the profile to the site.') +
         card('Direction requests', vbar(monthly('gbp_direction_requests'), COLOR, W), 'Requests for directions to the Cave Creek Rd address.') +
       '</div>' +
-      card('Every monthly report', table(head, rows),
+      card('Every monthly report', table(head, rows, { phone: 'scroll' }),
         'A dash means that month\'s report did not state the figure as of that month (the Jul and Aug reports show today\'s listing and review totals).') +
     '</section>' +
 
@@ -167,7 +251,7 @@ function more() {
         { lab: 'Service pages written', num: fmt(C.web_pages), note: 'completed Jun 18' },
         { lab: 'Onboarding tasks completed', num: pr.complete + ' of ' + pr.total, note: day(pr.first) + ' – ' + day(pr.last) + ', 2026' }
       ], 3) +
-      card('Content completed', table(['Date', 'Type', 'Title'], content)) +
+      card('Content completed', table(['Date', 'Type', 'Title'], content, { title: 2 })) +
     '</section>' +
 
     '<section>' + sechead('Website health', COLOR, 'source: BizIQ portal, Website Health', 'as of Dec 10, 2026') +
@@ -218,7 +302,7 @@ function reportLinks() {
     if (m.gbp_search_views !== null) { bits.push(fmt(m.gbp_search_views) + ' search views'); }
     if (m.month === '2026-05') { bits.push('setup month'); }
     list += '<li><a href="biziq.html?report=' + m.month + '" data-report="' + m.month + '"><b>' + monthName(m.month) + ' report</b></a>' +
-            (bits.length ? ' — ' + bits.join(' · ') : '') + '</li>';
+            (bits.length ? '<div style="font-size:13px;color:var(--muted)">' + bits.join(' · ') + '</div>' : '') + '</li>';
   });
   return '<section>' + sechead('The monthly reports', COLOR, 'open any month on its own page', '') +
     '<ol class="flags">' + list + '</ol></section>';
@@ -274,10 +358,10 @@ function monthPage(ym) {
     ['Google profile accuracy', 'Name, address, city, state, phone, hours, URL, category', { tag: 'hi', text: 'Accurate' }],
     ['Google profile accuracy', 'ZIP code: BizIQ has 85020, Google field is blank', { tag: 'lo', text: 'Mismatch' }]
   ];
-  var nav = '<p class="sub" style="margin-top:14px">' +
-    (i > 0 ? '<a href="biziq.html?report=' + P.monthly[i - 1].month + '" data-report="' + P.monthly[i - 1].month + '">← ' + monthName(P.monthly[i - 1].month) + '</a> &nbsp;·&nbsp; ' : '') +
-    '<a href="biziq.html" data-report="' + ALL + '">All months</a>' +
-    (i < P.monthly.length - 1 ? ' &nbsp;·&nbsp; <a href="biziq.html?report=' + P.monthly[i + 1].month + '" data-report="' + P.monthly[i + 1].month + '">' + monthName(P.monthly[i + 1].month) + ' →</a>' : '') + '</p>';
+  var nav = '<div class="navrow">' +
+    (i > 0 ? '<a class="golink" href="biziq.html?report=' + P.monthly[i - 1].month + '" data-report="' + P.monthly[i - 1].month + '">← ' + monthName(P.monthly[i - 1].month) + '</a>' : '') +
+    '<a class="golink" href="biziq.html" data-report="' + ALL + '">All months</a>' +
+    (i < P.monthly.length - 1 ? '<a class="golink" href="biziq.html?report=' + P.monthly[i + 1].month + '" data-report="' + P.monthly[i + 1].month + '">' + monthName(P.monthly[i + 1].month) + ' →</a>' : '') + '</div>';
 
   return '<section>' +
       '<div class="eyebrow">BizIQ · Local Search Monthly Marketing Report</div>' +
@@ -289,7 +373,7 @@ function monthPage(ym) {
       (tiles.length > 1 ? kpis(tiles, 3) : '') +
     '</section>' +
     (setup ? '' : '<section>' + sechead('Google Business Profile', COLOR, 'source: BizIQ ' + name + ' report', name) +
-      card('This month against the month before', table(['Measure', mon(ym), hasPrev ? prevName : 'Month before', 'Change', 'Change since Jun'], rows),
+      card('This month against the month before', table(['Measure', mon(ym), hasPrev ? prevName : 'Month before', 'Change', 'Change since Jun'], rows, { phone: 'scroll' }),
         'Website clicks are clicks from the Google profile to the site, not total site traffic.') + '</section>') +
     '<section>' + sechead('Listings, reviews and site traffic', COLOR, 'source: BizIQ ' + name + ' report and portal', name) +
       kpis(standing, standing.length > 3 ? 4 : 3) + '</section>' +
@@ -302,10 +386,10 @@ function monthPage(ym) {
 
 /* ── detail views: keyword rankings and directory listings ───────────── */
 function more_link(id, text) {
-  return '<p class="sub" style="margin:10px 0 14px"><a href="biziq.html?report=' + id + '" data-report="' + id + '"><b>' + text + '</b></a></p>';
+  return '<p class="sub" style="margin:10px 0 14px"><a class="golink" href="biziq.html?report=' + id + '" data-report="' + id + '">' + text + '</a></p>';
 }
 function back() {
-  return '<section><p class="sub" style="margin-top:14px"><a href="biziq.html" data-report="' + ALL + '">← Back to the since-launch view</a></p></section>';
+  return '<section><div class="navrow"><a class="golink" href="biziq.html" data-report="' + ALL + '">← Back to the since-launch view</a></div></section>';
 }
 /* rank and its week-on-week change in one cell; "-" from the tracker means not ranked / no change */
 function rankCell(rank, change) {
@@ -368,7 +452,7 @@ function rankingsPage() {
         card('Results ranked #1 to #5, by week', trend(topPts, COLOR, W), 'Count of results across all four result types, ' + full[0].date + ' – ' + full[full.length - 1].date + '.') +
         card('Keywords on page 1, by week', trend(weeklyPts(rw, 'page1'), COLOR, W), day(rw[0].week) + ' – ' + day(rLast.week) + '. ' + fmt(rLast.page1) + ' in the latest week.') +
       '</div>' +
-      card('Results by position, each weekly run', table(['Week', '#1', '#2–5', '#6–10', '#11–20', '#21–50', '#51+'], histRows),
+      card('Results by position, each weekly run', table(['Week', '#1', '#2–5', '#6–10', '#11–20', '#21–50', '#51+'], histRows, { phone: 'scroll' }),
         'Two partial tracker runs (Nov 8 and Dec 8) are left out because they counted only a few results.') +
     '</section>' +
 
@@ -415,16 +499,16 @@ function listingsPage() {
     '</section>' +
 
     '<section>' + sechead('Data-provider submissions', COLOR, S.problems.length + ' of ' + S.total + ' are not published', '') +
-      card('', table(['Directory', 'Type', 'Domain authority', 'Status'], subRows),
+      card('', table(['Directory', 'Type', 'Domain authority', 'Status'], subRows, { skipDash: true }),
         'Raise the ' + S.problems.length + ' that are not published with BizIQ.') +
     '</section>' +
 
     '<section>' + sechead('Managed listings', COLOR, P.listingsLive.length + ' listings BizIQ keeps in sync, all live', '') +
-      card('', table(head, rowsOf(P.listingsLive))) +
+      card('', table(head, rowsOf(P.listingsLive), { skipDash: true })) +
     '</section>' +
 
     '<section>' + sechead('Other directories where we appear', COLOR, P.listingsOther.length + ' found by BizIQ', '') +
-      card('', table(head, rowsOf(P.listingsOther)), 'Domain authority is a 0–100 score of how strong the directory\'s own site is.') +
+      card('', table(head, rowsOf(P.listingsOther), { skipDash: true }), 'Domain authority is a 0–100 score of how strong the directory\'s own site is.') +
     '</section>' + back();
 }
 /* ── detail views: website traffic and Google reviews ────────────────── */
@@ -475,7 +559,7 @@ function websitePage() {
     '</section>' +
 
     '<section>' + sechead('Most visited pages', COLOR, 'top ' + A.pages.length + ' of ' + A.pagesListed + ' pages listed in the portal', A.range) +
-      card('', table(['Page', 'Sessions', 'New users'], pages),
+      card('', table(['Page', 'Sessions', 'New users'], pages, { labels: true }),
         thanks === null ? '' : 'The /thank-you page had ' + fmt(thanks) + ' sessions; if that page is only shown after a form is sent, it is a rough count of forms sent.') +
     '</section>' + back();
 }
@@ -523,7 +607,7 @@ function reviewsPage() {
     '<section>' + sechead('Ratings', COLOR, 'source: BizIQ portal, Reputation', 'as of Dec 10, 2026') +
       '<div class="grid2">' +
         card('Reviews by rating', vbar(starPts, COLOR, W)) +
-        card('Reviews by year and rating', table(['Year', '5 star', '4 star', '3 star', '2 star', '1 star', 'Total'], rows)) +
+        card('Reviews by year and rating', table(['Year', '5 star', '4 star', '3 star', '2 star', '1 star', 'Total'], rows, { phone: 'scroll' })) +
       '</div>' +
     '</section>' +
 
