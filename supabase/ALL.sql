@@ -1,7 +1,7 @@
 -- ============================================================================
 -- Sanctuary metrics: every table and function in one paste.
 -- Supabase → SQL Editor → New query → paste all of this → Run. Safe to re-run.
--- Built from supabase/accounts, site-analytics, cost-cutting, google-cutover, presentations, social, print-orders, cpao, pal-email, fundraising, donors and projects-priority .sql.
+-- Built from supabase/accounts, site-analytics, cost-cutting, google-cutover, presentations, social, print-orders, cpao, pal-email, fundraising, donors, projects-priority and project-updates .sql.
 -- ============================================================================
 
 
@@ -920,6 +920,22 @@ do $$
 begin
   if to_regclass('public.projects') is not null then
     alter table public.projects add column if not exists rank double precision;
+  end if;
+end $$;
+
+
+-- ────────────────────────────── project-updates.sql ──────────────────────
+
+-- Projects page: dated updates on each project ("Spoke with Ben, waiting on
+-- job titles"). Run once in Supabase → SQL Editor. Safe to run again.
+--
+-- Each update is one entry in the list: { at, by, text, waiting_on }.
+-- The newest entry's waiting_on is who the project is waiting on now.
+do $$
+begin
+  if to_regclass('public.projects') is not null then
+    alter table public.projects
+      add column if not exists updates jsonb not null default '[]'::jsonb;
   end if;
 end $$;
 
