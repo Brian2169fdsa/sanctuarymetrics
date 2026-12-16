@@ -91,7 +91,8 @@ const DATE_FIELDS = { due: 1, event_date: 1 };
    ordinary rows told apart by their source. Unlike projects, their titles can
    be edited. */
 const ROCK = 'Team rock', HELP = 'Help request';
-const RENAMEABLE = '&source=in.(' + encodeURIComponent('"' + ROCK + '","' + HELP + '"') + ')';
+/* Leadership requests are rows too: source 'Leadership request · <group>' */
+const RENAMEABLE = '&or=(source.in.(' + encodeURIComponent('"' + ROCK + '","' + HELP + '"') + '),source.like.' + encodeURIComponent('Leadership request*') + ')';
 /* one-time items, each added once. A marker row (unique seed_key) goes in
    first, so two people opening the page at the same moment can't add them
    twice, and deleting them later doesn't bring them back. Add a new batch
@@ -151,7 +152,7 @@ const UPDATES_KEPT = 300;
 async function updatesAfter(filter, body, me, now) {
   const add = body && body.add_update, remove = body && body.remove_update;
   if (!add && !remove) { return undefined; }
-  const cur = await supabase('GET', '?select=updates&' + filter);
+  const cur = filter ? await supabase('GET', '?select=updates&' + filter) : [];   /* no filter: a new project */
   let list = cur.length && Array.isArray(cur[0].updates) ? cur[0].updates : [];
   if (remove) { list = list.filter(function (u) { return u.at !== String(remove); }); }
   if (add) {
@@ -215,6 +216,8 @@ async function handler(req, res) {
   if (new URL(req.url, 'http://x').searchParams.get('store') === 'fundraising') { return fundraising.handle(req, res); }
   /* SCI donors ("Who's giving"): private, own-account sign-in only — see lib/donors.js */
   if (new URL(req.url, 'http://x').searchParams.get('store') === 'donors') { return require('../lib/donors').handle(req, res); }
+  /* the private Holiday section and flags on the Projects page: see lib/tracker.js */
+  if (new URL(req.url, 'http://x').searchParams.get('store') === 'tracker') { return require('../lib/tracker').handle(req, res); }
   const missing = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']
     .filter(function (k) { return !process.env[k]; });
   if (missing.length) {
@@ -243,7 +246,8 @@ async function handler(req, res) {
         }
         if (added) { rows = await supabase('GET', q); }
       }
-      rows = rows.filter(function (r) { return STARTER_KEYS.indexOf(r.seed_key) < 0; });
+      /* marker rows and the private tracker rows (lib/tracker.js) never go to the page */
+      rows = rows.filter(function (r) { return STARTER_KEYS.indexOf(r.seed_key) < 0 && String(r.seed_key || '').indexOf('__') !== 0; });
       rows.forEach(function (r) { r.theme = themeOf(r).key; if (staff) { delete r.updates; } });
       return sendJSON(res, 200, { rows: rows, staff: staff });
     }
@@ -252,7 +256,11 @@ async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
-      const fields = clean(await readBody(req));
+      const body = await readBody(req);
+      const fields = clean(body);
+      /* a new project can arrive with its first update */
+      const first = await updatesAfter(null, { add_update: body.add_update }, me, now);
+      if (first) { fields.updates = first; }
       if (!fields.title) { return sendJSON(res, 400, { error: 'title', message: 'A project needs a title.' }); }
       /* who did it is stamped here from the signed-in account, never taken from the page */
       Object.assign(fields, addedBy(me));
@@ -289,7 +297,7 @@ async function handler(req, res) {
           const m = /^row:([0-9a-f-]{36})$/i.exec(String(ref));
           if (m) { return projectWrite('PATCH', '?id=eq.' + m[1] + '&seed_key=is.null', Object.assign({ rank: rank }, who)); }
           const k = /^seed:(.{1,300})$/.exec(String(ref));
-          if (!k) { return null; }
+          if (!k || k[1].indexOf('__') === 0) { return null; }
           const key = '?seed_key=eq.' + encodeURIComponent(k[1]);
           return projectWrite('PATCH', key, Object.assign({ rank: rank }, who)).then(function (rows) {
             if (rows && rows.length) { return rows; }
@@ -305,6 +313,8 @@ async function handler(req, res) {
       const body = await readBody(req);
       const seedKey = String(body.seed_key || '').trim().slice(0, 300);
       if (!seedKey) { return sendJSON(res, 400, { error: 'seed_key', message: 'Missing seed_key.' }); }
+      /* marker rows and the private tracker rows are not rocks */
+      if (seedKey.indexOf('__') === 0) { return sendJSON(res, 400, { error: 'seed_key', message: 'That is not a rock.' }); }
       const fields = clean(body.fields || {});
       delete fields.title;
       /* status is NOT NULL in the table. On an L10 edit row an empty status
