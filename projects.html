@@ -77,6 +77,30 @@ body.pdragging{cursor:grabbing;user-select:none}
 .pm-upd-list .when{display:block;font-size:11.5px;color:var(--muted)}
 .pm-upd-x{border:0;background:none;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;min-width:32px;min-height:32px}
 @media(max-width:640px){.pm-upd-add{grid-template-columns:1fr}}
+.pflags{margin:16px 0;padding:12px 16px;border:1px solid #ead9a8;border-left:4px solid #D98A1F;border-radius:10px;background:#fdf9ee}
+.pflags h3{margin:0 0 6px;font-size:14px}
+.pflags ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55}
+.pholiday{margin:16px 0 22px;padding:16px 16px 12px;border:1px solid #cfe1d8;border-left:4px solid #2E8B6F;border-radius:10px;background:#f6fbf8}
+.pholiday .kpis{grid-template-columns:repeat(3,1fr);margin:14px 0}
+.pholiday .kpi{background:#fff}
+.hbar{height:12px;border-radius:6px;background:#dfe9e4;margin:12px 0 0;overflow:hidden}
+.hbar i{display:block;height:100%;background:#2E8B6F}
+.hh{font-size:14px;margin:16px 0 6px}
+.hcheck{list-style:none;margin:0;padding:0;font-size:14px}
+.hcheck label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.hcheck input{width:18px;height:18px;margin-top:2px;flex:none}
+.hfam{border:1px solid var(--line);border-radius:10px;background:#fff;margin:8px 0}
+.hfam summary{padding:11px 14px;cursor:pointer;font-size:14px;line-height:1.5}
+.hfam .hid{color:var(--muted);font-weight:700;font-size:12px}
+.hfam .hbody{padding:0 14px 12px;font-size:13.5px;overflow-wrap:anywhere}
+.hfam .hbody p{margin:8px 0}
+.plead-up{font-size:12.5px;line-height:1.45;min-width:180px;max-width:320px;overflow-wrap:anywhere}
+.plead-up .when{color:var(--muted)}
+#pimport{border:0;padding:0;border-radius:16px;width:min(980px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto}
+#pimport::backdrop{background:rgba(22,38,59,.42);backdrop-filter:blur(2px)}
+#pimport .pi-list{max-height:46vh;overflow:auto}
+#pimport select{max-width:320px;width:100%}
+@media(max-width:720px){.pholiday .kpis{grid-template-columns:1fr 1fr}}
 .pm-hint{flex-basis:100%;margin:2px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
 .pinv{font-size:12px;color:var(--muted)}
 .pm-err{margin-top:14px;padding:10px 12px;border-radius:9px;background:#fbeae6;color:#8f2f1b;font-size:13px}
@@ -232,7 +256,7 @@ function api(method, query, body) {
   });
 }
 function load() {
-  return Promise.all([api('GET'), loadMsgSummary()]).then(function (r) { ROWS = r[0].rows || []; STAFF = !!r[0].staff; STATE = 'ready'; });
+  return Promise.all([api('GET'), loadMsgSummary(), loadTracker()]).then(function (r) { ROWS = r[0].rows || []; STAFF = !!r[0].staff; STATE = 'ready'; });
 }
 /* message counts per project — only for people signed in with an account */
 function loadMsgSummary() {
@@ -323,9 +347,14 @@ var KINDS = {
           titlePh: 'e.g. Launch the SCI donor newsletter' },
   help: { source: 'Help request', one: 'help request', One: 'Help request', add: '+ Ask for help', owner: 'Who\'s helping',
           ownerPh: 'e.g. Joey, Jeremy, Elyssa', titlePh: 'e.g. Help me plan the year-end giving push' },
+  lead: { source: 'Leadership request', one: 'leadership request', One: 'Leadership request', add: '+ New request', owner: 'Asked by',
+          ownerPh: 'e.g. Joey', titlePh: 'e.g. LR43 · Order the new lobby sign' },
   project: { one: 'project', One: 'Project', owner: 'Owner', ownerPh: 'e.g. Brian Reinhart', titlePh: 'e.g. Q4 video content calendar' }
 };
-function kindOf(r) { return r.source === KINDS.rock.source ? 'rock' : r.source === KINDS.help.source ? 'help' : 'project'; }
+function kindOf(r) {
+  return r.source === KINDS.rock.source ? 'rock' : r.source === KINDS.help.source ? 'help'
+    : String(r.source || '').indexOf(KINDS.lead.source) === 0 ? 'lead' : 'project';
+}
 /* kind: 'project' | 'rock' | 'help'; leave it out for every page-added row */
 function customItems(kind) {
   return ROWS.filter(function (r) { return !r.seed_key && (!kind || kindOf(r) === kind); }).map(function (r) {
@@ -697,6 +726,273 @@ function copyStatus(btn) {
   else { prompt('Copy the list:', text); }
 }
 
+/* ── private tracker data: Holiday Family Giving and flags ────────────────
+   Loaded from /api/projects?store=tracker (lib/tracker.js), only for people
+   signed in with their own account who have Reports access. None of it is
+   in the code: it arrives through "Import update file".                   */
+var TR = null;
+function loadTracker() {
+  if (!SM.me) { TR = null; return Promise.resolve(); }
+  return api('GET', '?store=tracker').then(function (j) { TR = j.items || {}; }, function () { TR = null; });
+}
+function saveTracker(id) {
+  return api('PUT', '?store=tracker', { id: id, data: TR[id] }).catch(function (e) { alert('Could not save: ' + e.message); });
+}
+function money(n) { return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function longDate(iso) { return new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+var FAM_STATUS = ['Nominated – under review', 'Selected', 'Not selected', 'Contacted', 'Delivered'];
+function flagsHtml() {
+  if (!TR || !Array.isArray(TR.flags) || !TR.flags.length) { return ''; }
+  return '<div class="pflags"><h3>Flags</h3><ul>' + TR.flags.map(function (f) {
+    return '<li><b>' + esc(f.label) + ':</b> ' + esc(f.text) + '</li>';
+  }).join('') + '</ul></div>';
+}
+function holidayHtml() {
+  if (!TR || !TR.holiday) { return ''; }
+  var H = TR.holiday, F = Array.isArray(TR.families) ? TR.families : [], D = H.donations || [];
+  var camp = D.filter(function (d) { return d.campaign === H.campaign; }), other = D.filter(function (d) { return d.campaign !== H.campaign; });
+  var raised = 0, otherSum = 0, kids = 0;
+  camp.forEach(function (d) { raised += d.amount; }); other.forEach(function (d) { otherSum += d.amount; });
+  F.forEach(function (f) { kids += (f.children || []).length; });
+  var pctDone = H.goal ? Math.min(100, Math.round(raised / H.goal * 100)) : 0;
+  var don = D.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).map(function (d) {
+    return '<tr><td style="white-space:nowrap">' + esc(longDate(d.date)) + '</td><td>' + esc(d.campaign) + '</td><td>' + esc(d.donor) +
+      '</td><td class="num">' + money(d.amount) + '</td><td>' + esc(d.method) + '</td></tr>';
+  }).join('');
+  var fams = F.map(function (f, i) {
+    var kidsRows = (f.children || []).map(function (c) {
+      return '<tr><td>' + esc(c.child) + '</td><td>' + esc(c.age) + '</td><td>' + esc(c.gender) + '</td><td>' + esc(c.clothing_sizes) + '</td><td>' + esc(c.toy_interests) + '</td></tr>';
+    }).join('');
+    var st = f.status || FAM_STATUS[0];
+    return '<details class="hfam"><summary><span class="hid">' + esc(f.family_id || '') + '</span> <b>' + esc(f.parent_guardian || '') + '</b> · ' +
+        (f.children || []).length + ' children <span class="tag ' + (st === 'Selected' || st === 'Delivered' ? 'hi' : 'eq') + '">' + esc(st) + '</span>' +
+        (f.other_submission ? ' <span class="tag lo">Needs confirmation</span>' : '') + '</summary>' +
+      '<div class="hbody"><p class="sub">Submitted ' + esc(f.submitted || '—') + ' · Phone ' + esc(f.phone || '—') + ' · Email ' + esc(f.email || '—') + '</p>' +
+      '<div class="tw"><table><thead><tr><th>Child</th><th>Age</th><th>Gender</th><th>Clothing sizes</th><th>Toy interests</th></tr></thead><tbody>' + kidsRows + '</tbody></table></div>' +
+      '<p><b>Household needs:</b> ' + esc(f.household_needs || '—') + '</p>' +
+      (f.notes ? '<p><b>Notes:</b> ' + esc(f.notes) + '</p>' : '') +
+      '<label class="pm-f" style="max-width:280px">Status<select data-famstatus="' + i + '">' + FAM_STATUS.map(function (s) {
+        return '<option' + (s === st ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></label></div></details>';
+  }).join('');
+  return '<div class="pholiday" id="holiday">' +
+    '<div class="eyebrow">Holiday giving · private: signed-in Reports access only</div>' +
+    '<h2 style="font-size:22px;margin:6px 0 0">' + esc(H.title) + '</h2>' +
+    '<p class="sub" style="margin:4px 0 0">As of ' + esc(longDate(H.asOf)) + '. This section holds children\'s details and family contact information. Don\'t share the screen or forward it.</p>' +
+    '<div class="hbar" role="img" aria-label="' + pctDone + '% of goal"><i style="width:' + pctDone + '%"></i></div>' +
+    '<div class="kpis">' +
+      kpiBox('Raised for the campaign', money(raised), 'of ' + money(H.goal) + ' goal (' + pctDone + '%) · ' + money(Math.max(0, H.goal - raised)) + ' to go') +
+      kpiBox('Campaign donations', camp.length, esc(H.campaign)) +
+      kpiBox('General SCI gifts, same period', money(otherSum), other.length + ' gifts · not counted toward the campaign') +
+      kpiBox('Families nominated', F.length, H.familiesNote || '') +
+      kpiBox('Children across all nominations', kids, '') +
+      kpiBox('Nominations', H.nominations || '—', H.status || '') +
+    '</div>' +
+    '<h3 class="hh">Next steps</h3><ul class="hcheck">' + (H.checklist || []).map(function (c, i) {
+      return '<li><label><input type="checkbox" data-hcheck="' + i + '"' + (c.done ? ' checked' : '') + '> <span>' + esc(c.text) + '</span></label></li>'; }).join('') + '</ul>' +
+    '<details class="hfam"><summary><b>Donations</b> · ' + D.length + ' gifts</summary><div class="hbody"><div class="tw"><table><thead><tr><th>Date</th><th>Campaign</th><th>Donor</th><th>Amount</th><th>Method</th></tr></thead><tbody>' + don + '</tbody></table></div>' +
+      (H.donationsNote ? '<p class="sub">' + esc(H.donationsNote) + '</p>' : '') + '</div></details>' +
+    '<h3 class="hh">Nominated families</h3><p class="sub" style="margin:0 0 8px">Open a family to see the details and set its status. Values are kept as entered on the form.</p>' + fams +
+  '</div>';
+}
+function wireTracker() {
+  on('[data-hcheck]', 'change', function () {
+    TR.holiday.checklist[+this.getAttribute('data-hcheck')].done = this.checked; saveTracker('holiday');
+  });
+  on('[data-famstatus]', 'change', function () {
+    TR.families[+this.getAttribute('data-famstatus')].status = this.value; saveTracker('families');
+  });
+}
+
+/* ── Leadership requests: rows whose source starts 'Leadership request' ── */
+var LEAD_LABEL = { 'Complete': 'Done', 'Done': 'Done', 'In Progress': 'In progress', 'On-track': 'In progress', 'On Hold': 'Waiting on others', 'New': 'Not started' };
+function leadNum(it) { var m = /^LR(\d+)/.exec(it.title); return m ? +m[1] : 9999; }
+function leadRow(it) {
+  var parts = it.title.split(' · '), num = parts.length > 1 ? parts.shift() : '', ref = esc(it.ref), dis = BUSY ? ' disabled' : '';
+  var lab = LEAD_LABEL[it.status] || it.status, cls = lab === 'Done' ? 'hi' : lab === 'Waiting on others' ? 'lo' : 'eq';
+  return '<tr data-row="' + ref + '"><td style="white-space:nowrap">' + esc(num) + '</td>' +
+    '<td class="pitem"><button type="button" class="ptitle" data-edit="' + ref + '">' + esc(parts.join(' · ')) + '</button></td>' +
+    '<td>' + esc(it.owner || '—') + '</td><td><span class="tag ' + cls + '">' + esc(lab) + '</span></td>' +
+    '<td class="plead-up">' + (it.lastUpdate ? (it.waitingOn ? '<span class="tag eq">Waiting on ' + esc(it.waitingOn) + '</span> ' : '') + esc(it.lastUpdate.text) +
+      ' <span class="when">· ' + esc(msgTime(it.lastUpdate.at)) + '</span>' : '—') + '</td>' +
+    '<td class="plead-up" style="white-space:pre-line">' + esc(it.notes || '—') + '</td>' +
+    '<td style="white-space:nowrap"><button type="button" class="btn ghost pedit" data-upd="' + ref + '"' + dis + '>+ Update</button> ' +
+      '<button type="button" class="btn ghost pedit" data-edit="' + ref + '"' + dis + '>Edit</button></td></tr>';
+}
+function leadTable(list) {
+  return '<div class="tw"><table class="ptable"><thead><tr><th>#</th><th>Request</th><th>Asked by</th><th>Status</th><th>Latest update</th><th>Next step</th>' +
+    '<th><span class="vh">Edit</span></th></tr></thead><tbody>' + list.map(leadRow).join('') + '</tbody></table></div>';
+}
+function leadershipHtml(list) {
+  list = list.slice().sort(function (a, b) { return leadNum(a) - leadNum(b); });
+  var counts = {}, order = ['Done', 'In progress', 'Waiting on others', 'Not started'];
+  list.forEach(function (it) { var l = LEAD_LABEL[it.status] || it.status; counts[l] = (counts[l] || 0) + 1; });
+  var open = list.filter(function (it) { return !isClosed(it.status); }), done = list.filter(function (it) { return isClosed(it.status); });
+  var groups = [], by = {};
+  open.forEach(function (it) { var g = String(it.source).split(' · ').slice(1).join(' · ') || 'Other requests'; if (!by[g]) { by[g] = []; groups.push(g); } by[g].push(it); });
+  return '<div class="psec" id="leads">' +
+    '<div class="eyebrow">Leadership</div>' +
+    '<h2 style="font-size:22px;margin:6px 0 0">Leadership Requests: what you asked for, and where it stands</h2>' +
+    '<p class="lead">Every direct request from a leadership check-in, with its current status, the latest update and the next step. ' +
+      'Use <b>+ Update</b> as things move; mark one Complete in Edit and it drops to the completed list.</p>' +
+    '<div class="ptools"><div class="chips">' + order.filter(function (o) { return counts[o]; }).map(function (o) {
+      return '<span class="c">' + counts[o] + ' ' + esc(o.toLowerCase()) + '</span>'; }).join('') + '<span class="c">' + list.length + ' total</span></div>' +
+      '<button type="button" class="btn" data-new="lead"' + (BUSY ? ' disabled' : '') + '>+ New request</button></div>' +
+    (list.length ? '' : '<div class="warn" style="background:var(--paper);color:var(--muted)">Nothing here yet.</div>') +
+    groups.map(function (g) { return '<h3 class="hh">' + esc(g) + '</h3>' + leadTable(by[g]); }).join('') +
+    (done.length ? '<details class="hfam" style="margin-top:14px"><summary><b>Completed</b> · ' + done.length + '</summary><div class="hbody">' + leadTable(done) + '</div></details>' : '') +
+  '</div>';
+}
+
+/* ── Import update file ────────────────────────────────────────────────────
+   One JSON file (format "tracker-update-1", see pipeline/TRACKER_UPDATES.md)
+   carries a round of changes: updates to existing items, new items, the
+   leadership requests and the private Holiday data. Nothing is applied until
+   each change to an existing item has been matched to a project here.      */
+var IMP = null;
+function canImport() { return !!SM.me && !STAFF && TR !== null; }
+function pickImport() {
+  var inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.addEventListener('change', function () {
+    var f = inp.files[0]; if (!f) { return; }
+    var rd = new FileReader();
+    rd.onload = function () {
+      try { IMP = JSON.parse(rd.result); if (IMP.format !== 'tracker-update-1') { throw new Error('format'); } }
+      catch (e) { IMP = null; alert('That is not a tracker update file.'); return; }
+      openImport();
+    };
+    rd.readAsText(f);
+  });
+  inp.click();
+}
+function importTargets() { return seedItems().concat(customItems()).filter(function (it) { return it.kind !== 'lead'; }); }
+function importGuess(ch, cands) {
+  var re; if (!ch.hint) { return ''; }
+  try { re = new RegExp(ch.hint, 'i'); } catch (e) { return ''; }
+  var m = cands.filter(function (c) { return re.test(c.title); });
+  if (m.length > 1 && ch.old) {
+    var n = m.filter(function (c) { return c.status.toLowerCase().indexOf(ch.old.toLowerCase()) === 0; });
+    if (n.length) { m = n; }
+  }
+  return m.length === 1 ? m[0].ref : '';
+}
+function importDone() {
+  var done = {};
+  ((TR && TR.imports) || []).forEach(function (r) { if (r.label === IMP.label) { (r.applied || []).forEach(function (id) { done[id] = 1; }); } });
+  return done;
+}
+function openImport() {
+  var d = document.getElementById('pimport');
+  if (!d) { d = document.createElement('dialog'); d.id = 'pimport'; document.body.appendChild(d); }
+  var cands = importTargets(), done = importDone(), have = {};
+  seedItems().concat(customItems()).forEach(function (it) { have[it.title.toLowerCase()] = 1; });
+  var opts = function (sel) {
+    return '<option value="">— skip for now —</option>' + cands.map(function (c) {
+      return '<option value="' + esc(c.ref) + '"' + (c.ref === sel ? ' selected' : '') + '>' + esc(c.title.slice(0, 90)) + ' · ' + esc(c.status) + '</option>'; }).join('');
+  };
+  /* a guess is only kept when no other change guessed the same project */
+  var guesses = (IMP.changes || []).map(function (ch) { return done[ch.id] ? '' : importGuess(ch, cands); }), seen = {};
+  guesses.forEach(function (g) { if (g) { seen[g] = (seen[g] || 0) + 1; } });
+  var rows = (IMP.changes || []).map(function (ch, i) {
+    var set = Object.keys(ch.set || {}).map(function (k) { return k + ' → ' + ch.set[k]; }).join('; ');
+    var was = !!done[ch.id];
+    return '<tr><td style="white-space:nowrap"><b>' + esc(ch.id) + '</b></td>' +
+      '<td>' + (ch.label ? '<b>' + esc(ch.label) + '</b><br>' : '') + (set ? '<span class="tag eq">' + esc(set) + '</span>' + (ch.old ? ' <span class="when">was ' + esc(ch.old) + '</span>' : '') + '<br>' : '') +
+        (ch.updates || []).map(function (u) { return esc(u.text); }).join('<br>') + '</td>' +
+      '<td>' + (was ? '<span class="tag hi">Already applied</span>' : '<select data-impmatch="' + i + '">' + opts(seen[guesses[i]] === 1 ? guesses[i] : '') + '</select>') + '</td></tr>';
+  }).join('');
+  var newN = (IMP.new || []).filter(function (n) { return !have[n.title.toLowerCase()]; }).length;
+  var leadRows = (IMP.leadership && IMP.leadership.rows) || [];
+  var leadN = leadRows.filter(function (n) { return !have[n.title.toLowerCase()]; }).length;
+  d.innerHTML = '<div class="pm" style="max-width:none">' +
+    '<div class="pm-head"><h3>' + esc(IMP.label || 'Tracker update') + '</h3><button type="button" class="pm-x" id="pi-x" aria-label="Close">×</button></div>' +
+    '<p class="pm-sub">This will add <b>' + newN + '</b> new project' + (newN === 1 ? '' : 's') + ' and <b>' + leadN + '</b> leadership request' + (leadN === 1 ? '' : 's') +
+      (IMP.holiday ? ', load the private Holiday Family Giving section' + (IMP.families ? ' with ' + IMP.families.length + ' families' : '') : '') +
+      (IMP.flags ? ' and set ' + IMP.flags.length + ' flags' : '') + '. Items already on the list (same title) are left alone. Nothing is deleted.</p>' +
+    (rows ? '<h4 style="margin:14px 0 4px;font-size:13px">Changes to existing items: check each match</h4>' +
+      '<p class="pm-hint" style="margin:0 0 8px">The file names items by its own IDs, so pick the project each change belongs to. A guess is filled in where one title fits. Leave "skip for now" if unsure: you can import the same file again later for the ones you skipped.</p>' +
+      '<div class="tw pi-list"><table class="ptable"><thead><tr><th>ID</th><th>Change</th><th>Applies to</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '') +
+    '<div class="pm-err" id="pi-err" role="alert" hidden></div>' +
+    '<div class="pm-foot"><div id="pi-prog" class="pm-hint"></div><div><button type="button" class="btn pm-cancel" id="pi-cancel">Cancel</button> ' +
+      '<button type="button" class="btn" id="pi-go">Apply update</button></div></div></div>';
+  var close = function () { if (d.open) { d.close(); } };
+  document.getElementById('pi-x').addEventListener('click', close);
+  document.getElementById('pi-cancel').addEventListener('click', close);
+  document.getElementById('pi-go').addEventListener('click', function () { runImport(d); });
+  if (typeof d.showModal === 'function') { d.showModal(); } else { d.setAttribute('open', ''); }
+}
+function runImport(d) {
+  var jobs = [], applied = [], skipped = [], have = {}, counts = { changes: 0, added: 0, lead: 0 };
+  seedItems().concat(customItems()).forEach(function (it) { have[it.title.toLowerCase()] = 1; });
+  var done = importDone();
+  var chosen = {};
+  (IMP.changes || []).forEach(function (ch, i) {
+    if (done[ch.id]) { return; }
+    var sel = d.querySelector('[data-impmatch="' + i + '"]'), ref = sel ? sel.value : '';
+    if (!ref) { skipped.push(ch.id); return; }
+    chosen[ch.id] = ref;
+  });
+  var dup = {}, clash = '';
+  Object.keys(chosen).forEach(function (id) { if (dup[chosen[id]]) { clash = dup[chosen[id]] + ' and ' + id; } dup[chosen[id]] = id; });
+  var err = document.getElementById('pi-err');
+  if (clash) { err.textContent = clash + ' point at the same project. Each change needs its own.'; err.hidden = false; return; }
+  err.hidden = true;
+  (IMP.changes || []).forEach(function (ch) {
+    var ref = chosen[ch.id]; if (!ref) { return; }
+    var ups = (ch.updates || []).map(function (u) { return { text: ch.id + ' · ' + u.text, waiting_on: u.waiting_on || '' }; });
+    var set = Object.assign({}, ch.set || {}), first = ups.shift();
+    jobs.push(function () {
+      var body = first ? { add_update: first } : {};
+      if (ref.indexOf('seed:') === 0) { return api('PUT', '', Object.assign({ seed_key: ref.slice(5), fields: set }, body)); }
+      return api('PATCH', '?id=' + encodeURIComponent(ref.slice(4)), Object.assign({}, set, body));
+    });
+    ups.forEach(function (u) { jobs.push(function () { return sendUpdate(ref, { add_update: u }); }); });
+    jobs.push(function () { applied.push(ch.id); counts.changes++; });
+  });
+  var stamp = 'added here · ' + new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  (IMP.new || []).forEach(function (n) {
+    if (have[n.title.toLowerCase()]) { return; }
+    jobs.push(function () {
+      return api('POST', '', { title: n.title, owner: n.owner, status: n.status, importance: n.importance, due: n.due, notes: n.notes, source: stamp })
+        .then(function () { counts.added++; });
+    });
+  });
+  ((IMP.leadership && IMP.leadership.rows) || []).forEach(function (n) {
+    if (have[n.title.toLowerCase()]) { return; }
+    jobs.push(function () {
+      var body = { title: n.title, owner: n.owner, status: n.status, notes: n.notes, source: 'Leadership request' + (n.group ? ' · ' + n.group : '') };
+      if (n.update) { body.add_update = { text: n.update }; }
+      return api('POST', '', body).then(function () { counts.lead++; });
+    });
+  });
+  if (IMP.holiday) { jobs.push(function () { TR.holiday = IMP.holiday; return api('PUT', '?store=tracker', { id: 'holiday', data: TR.holiday }); }); }
+  if (IMP.families) {
+    jobs.push(function () {
+      var old = {}; (TR.families || []).forEach(function (f) { old[f.family_id] = f.status; });   /* keep statuses already set here */
+      TR.families = IMP.families.map(function (f) { return old[f.family_id] ? Object.assign({}, f, { status: old[f.family_id] }) : f; });
+      return api('PUT', '?store=tracker', { id: 'families', data: TR.families });
+    });
+  }
+  if (IMP.flags) { jobs.push(function () { TR.flags = IMP.flags; return api('PUT', '?store=tracker', { id: 'flags', data: TR.flags }); }); }
+  var go = document.getElementById('pi-go'), prog = document.getElementById('pi-prog'), n = 0;
+  go.disabled = true; document.getElementById('pi-cancel').disabled = true;
+  function record() {
+    TR.imports = (TR.imports || []).concat([{ label: IMP.label, at: new Date().toISOString(), by: SM.me.name, applied: applied, skipped: skipped }]).slice(-40);
+    return api('PUT', '?store=tracker', { id: 'imports', data: TR.imports }).catch(function () { /* the changes themselves are saved */ });
+  }
+  function finish(msg) {
+    return record().then(load).then(function () {
+      render(); d.close();
+      alert(msg + '\n\nChanged: ' + counts.changes + ' · New projects: ' + counts.added + ' · Leadership requests: ' + counts.lead +
+        (skipped.length ? '\nSkipped for now: ' + skipped.join(', ') + '. Import the same file again to match them.' : ''));
+    });
+  }
+  jobs.reduce(function (p, job) {
+    return p.then(function () { n++; prog.textContent = 'Applying ' + n + ' of ' + jobs.length + '…'; return job(); });
+  }, Promise.resolve()).then(function () { return finish('Update applied.'); }, function (e) {
+    return finish('Stopped part-way: ' + e.message + '\nWhat was applied so far is saved; import the file again to finish.');
+  });
+}
+
 /* ── the project's message thread ─────────────────────────────────────── */
 function chatPane(ref) {
   return '<aside class="pm-chat" aria-label="Messages">' +
@@ -984,7 +1280,10 @@ function messagePanel(title, body) {
 }
 
 function render() {
-  var sub = 'Shared team list · L10 statuses as of the ' + esc(L10.asOf) + ' meeting';
+  var newest = '';
+  ROWS.forEach(function (r) { var t = r.updated_at || r.created_at || ''; if (t > newest) { newest = t; } });
+  var sub = newest ? 'Shared team list · statuses as of ' + esc(new Date(newest).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))
+                   : 'Shared team list · L10 statuses as of the ' + esc(L10.asOf) + ' meeting';
   var body;
   if (STATE === 'loading') {
     body = messagePanel('Loading projects…', '<p class="lead">Fetching the shared list.</p>');
@@ -1016,12 +1315,13 @@ function render() {
   } else {
     /* open items first, ticked-off items sink to the bottom */
     /* open Urgent items (offboarding, anything marked Urgent) leave their own list for the Urgent section */
-    var isUrgent = function (i) { return i.importance === 'Urgent' && !isClosed(i.status); };
+    var isUrgent = function (i) { return i.importance === 'Urgent' && !isClosed(i.status) && i.kind !== 'lead'; };
     var notUrgent = function (i) { return !isUrgent(i); };
     var allItems = seedItems().concat(customItems());
     var urgent = byUrgency(allItems.filter(isUrgent));
     var items = byPriority(seedItems().concat(customItems('project')).filter(notUrgent));
     var rocks = byPriority(customItems('rock').filter(notUrgent)), helps = byPriority(customItems('help').filter(notUrgent));
+    var leads = customItems('lead');
     var tabs = '<div class="pv-tabs" role="tablist" aria-label="Projects views">' +
       '<button type="button" role="tab" data-pview="tracker" aria-selected="' + (PVIEW === 'tracker') + '">Tracker</button>' +
       '<button type="button" role="tab" data-pview="analytics" aria-selected="' + (PVIEW === 'analytics') + '">Analytics</button></div>';
@@ -1033,9 +1333,11 @@ function render() {
         'projects. Click a title or <b>Edit</b> to add notes, a due date or event details; tick the box to mark it done. ' +
         'Open a project to message the team about it — replies ring everyone\'s bell. This list is shared: everyone sees the same items.' +
         (BUSY ? ' <b>Saving…</b>' : '') + '</p>' +
+        flagsHtml() + holidayHtml() +
         urgentHtml(urgent) +
         '<div class="ptools">' + chips(items) +
-          '<span><button type="button" class="btn ghost" id="np-copy">Copy status list</button> ' +
+          '<span>' + (canImport() ? '<button type="button" class="btn ghost" id="np-import">Import update file</button> ' : '') +
+          '<button type="button" class="btn ghost" id="np-copy">Copy status list</button> ' +
           '<button type="button" class="btn" id="np-open"' + (BUSY ? ' disabled' : '') + '>+ New project</button></span></div>' +
         '<p class="porder-msg" id="porder-msg">Drag the <b>⋮⋮</b> handle to set priority (1 = top). Everyone sees the same order.</p>' +
         '<div class="tw"><table class="ptable"><thead><tr><th title="Priority">#</th><th>Done</th><th>Item</th><th>Owner</th><th>Status</th>' +
@@ -1044,6 +1346,7 @@ function render() {
         sectionHtml('rock', 'Rocks', 'Our rocks: the big things we\'re driving this quarter. Add, edit, reorder, tick off or cancel them just like projects.', rocks, 'Rock') +
         sectionHtml('help', 'Request help', 'Need a hand with a rock or project? Ask here and name who you\'d like to help. ' +
           'Open a request to message them about it; type @ to tag someone so they get an alert.', helps, 'Request') +
+        (leads.length || canImport() ? leadershipHtml(leads) : '') +
         (lsGet(PW_KEY) !== null ? '<p class="sub" style="margin-top:14px">Using the shared team password — ' +
           '<a href="' + esc(SM.signInUrl('projects.html')) + '">sign in with your account</a> to message and get alerts. ' +
           '<a href="#" id="signout">Forget the team password on this browser</a></p>' : '') +
@@ -1245,6 +1548,8 @@ function wire() {
 
   on('#np-open', 'click', function () { openModal(null); });
   on('#np-copy', 'click', function () { copyStatus(this); });
+  on('#np-import', 'click', pickImport);
+  if (TR) { wireTracker(); }
   on('[data-upd]', 'click', function () { openModal(this.getAttribute('data-upd'), null, true); });
   on('[data-new]', 'click', function () { openModal(null, this.getAttribute('data-new')); });
   on('[data-edit]', 'click', function () { openModal(this.getAttribute('data-edit')); });
