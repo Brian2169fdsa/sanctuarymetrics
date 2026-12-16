@@ -966,7 +966,27 @@ function leadRow(it) {
     '<td class="plead-up" style="white-space:pre-line">' + esc(it.notes || '—') + '</td>' +
     '<td style="white-space:nowrap"><button type="button" class="btn ghost pedit" data-upd="' + ref + '"' + dis + '>+ Update</button> ' +
       '<button type="button" class="btn ghost pedit" data-edit="' + ref + '"' + dis + '>Edit</button> ' +
+      (leadInTracker(it) ? '<span class="tag hi" title="A copy of this request is in the tracker above">In tracker</span> '
+        : '<button type="button" class="btn ghost pedit" data-leadadd="' + ref + '"' + dis + ' title="Copy this request into the tracker above. It also stays here.">Add to tracker</button> ') +
       '<button type="button" class="btn ghost pedit pdel" data-leaddel="' + ref + '"' + dis + '>Delete</button></td></tr>';
+}
+/* copy a leadership request into the tracker above; the request itself stays in this section */
+function leadParts(it) { var p = it.title.split(' · '), num = p.length > 1 ? p.shift() : ''; return { num: num, title: p.join(' · ') }; }
+function leadFrom(it) { var n = leadParts(it).num; return 'From leadership request' + (n ? ' ' + n : ''); }
+function leadInTracker(it) {
+  var p = leadParts(it), from = leadFrom(it);
+  return customItems('project').some(function (x) { return (p.num && x.source === from) || x.title.toLowerCase() === p.title.toLowerCase(); });
+}
+function addLeadToTracker(ref) {
+  var it = itemByRef(ref);
+  if (!it || leadInTracker(it)) { return; }
+  var p = leadParts(it);
+  var body = { title: p.title, owner: (SM.me && SM.me.name) || '', status: it.status, source: leadFrom(it),
+    notes: (leadFrom(it) + (it.owner ? ' · asked by ' + it.owner : '') + (it.notes ? '\n' + it.notes : '')).slice(0, 4000) };
+  if (it.lastUpdate) { body.add_update = { text: it.lastUpdate.text, waiting_on: it.waitingOn || '' }; }
+  BUSY = true; render();
+  api('POST', '', body).then(load).then(function () { BUSY = false; render(); },
+    function (e) { BUSY = false; render(); alert('Could not add it to the tracker: ' + e.message); });
 }
 /* delete one leadership request straight from its row */
 function deleteLead(ref) {
@@ -992,7 +1012,7 @@ function leadershipHtml(list) {
     '<div class="eyebrow">Leadership</div>' +
     '<h2 style="font-size:22px;margin:6px 0 0">Leadership Requests: what you asked for, and where it stands</h2>' +
     '<p class="lead">Every direct request from a leadership check-in, with its current status, the latest update and the next step. ' +
-      'Use <b>+ Update</b> as things move; mark one Complete in Edit and it drops to the completed list. <b>Delete</b> removes one that should not be here.</p>' +
+      'Use <b>+ Update</b> as things move; mark one Complete in Edit and it drops to the completed list. <b>Add to tracker</b> copies one into the list above and keeps it here; <b>Delete</b> removes one that should not be here.</p>' +
     '<div class="ptools"><div class="chips">' + order.filter(function (o) { return counts[o]; }).map(function (o) {
       return '<span class="c">' + counts[o] + ' ' + esc(o.toLowerCase()) + '</span>'; }).join('') + '<span class="c">' + list.length + ' total</span></div>' +
       '<button type="button" class="btn" data-new="lead"' + (BUSY ? ' disabled' : '') + '>+ New request</button></div>' +
@@ -1716,6 +1736,7 @@ function wire() {
   on('#np-import', 'click', pickImport);
   on('#pp-match', 'click', openPending);
   if (TR) { wireTracker(); wireVendors(); }
+  on('[data-leadadd]', 'click', function () { addLeadToTracker(this.getAttribute('data-leadadd')); });
   on('[data-leaddel]', 'click', function () { deleteLead(this.getAttribute('data-leaddel')); });
   on('[data-upd]', 'click', function () { openModal(this.getAttribute('data-upd'), null, true); });
   on('[data-new]', 'click', function () { openModal(null, this.getAttribute('data-new')); });
