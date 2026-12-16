@@ -96,6 +96,15 @@ body.pdragging{cursor:grabbing;user-select:none}
 .hfam .hbody p{margin:8px 0}
 .plead-up{font-size:12.5px;line-height:1.45;min-width:180px;max-width:320px;overflow-wrap:anywhere}
 .plead-up .when{color:var(--muted)}
+#pvendor{border:0;padding:0;border-radius:16px;width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 24px 60px rgba(22,38,59,.28)}
+#pvendor::backdrop{background:rgba(22,38,59,.42)}
+.vfilter{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0;font-size:13px;color:var(--muted)}
+.vfilter select,.vstat{font:inherit;font-size:13px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:36px}
+.vfilter .vall{display:flex;align-items:center;gap:8px;cursor:pointer}.vfilter .vall input{width:18px;height:18px}
+.vtable tr.vlate td{background:#fdf1ec}.vtable tr.vlate td:first-child{box-shadow:inset 4px 0 0 #B8482A}
+.vtable .vdet{font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:400}
+.chips .c.vlatec{background:#fdf1ec;color:#8f3418;border-color:#f0c9b9}
+@media(max-width:640px){.vfilter select,.vstat{min-height:44px}.vtable td.pitem{display:block!important;text-align:left!important;max-width:none}.vtable td.pitem::before{display:block!important;margin-bottom:4px}.vtable td.pitem .vdet{text-align:left}}
 #pimport{border:0;padding:0;border-radius:16px;width:min(980px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto}
 #pimport::backdrop{background:rgba(22,38,59,.42);backdrop-filter:blur(2px)}
 #pimport .pi-list{max-height:46vh;overflow:auto}
@@ -733,7 +742,11 @@ function copyStatus(btn) {
 var TR = null;
 function loadTracker() {
   if (!SM.me) { TR = null; return Promise.resolve(); }
-  return api('GET', '?store=tracker').then(function (j) { TR = j.items || {}; }, function () { TR = null; });
+  return api('GET', '?store=tracker').then(function (j) {
+    TR = j.items || {};
+    /* the vendor log starts with its first rows, stored once */
+    if (!TR.vendors) { TR.vendors = { rows: V_SEED.map(function (r) { return Object.assign({}, r); }) }; api('PUT', '?store=tracker', { id: 'vendors', data: TR.vendors }).catch(function () {}); }
+  }, function () { TR = null; });
 }
 function saveTracker(id) {
   return api('PUT', '?store=tracker', { id: id, data: TR[id] }).catch(function (e) { alert('Could not save: ' + e.message); });
@@ -822,6 +835,120 @@ function wireTracker() {
   on('[data-famstatus]', 'change', function () {
     TR.families[+this.getAttribute('data-famstatus')].status = this.value; saveTracker('families');
   });
+}
+
+/* ── Vendor requests log: what Brian asked an outside vendor for, and when ──
+   Kept in the private tracker store (id "vendors"), so it needs a sign-in
+   with Reports access. The rows below start the log the first time.       */
+var V_VENDORS = ['BizIQ', 'Adept Computers', 'Metro Printing', 'Custom Graphix', 'RingCentral', 'AHCCCS/CP-AO', 'Other'];
+var V_HOW = ['Call', 'Email', 'Meeting', 'Teams', 'Online'];
+var V_STATUS = ['Requested', 'In progress', 'Delivered', 'Waiting on us', 'Dropped'];
+var V_SEED = [
+  {"id": "v1", "date": "2026-10-16", "vendor": "BizIQ", "request": "Push more commercial insurance content on the website", "details": "Raise visibility with commercially insured callers; Tiana said BizIQ may have a plugin for this", "how": "Call", "status": "In progress", "response": "No update yet", "follow": "2026-12-18", "link": ""},
+  {"id": "v2", "date": "2026-10-13", "vendor": "BizIQ", "request": "Report commercial insurance results", "details": "Elyssa asked for measurable results (inquiries, calls, clicks) from the commercial insurance marketing; not answered in the Oct 16 recap", "how": "Email", "status": "Requested", "response": "No answer yet", "follow": "2026-12-18", "link": ""},
+  {"id": "v3", "date": "2026-10-16", "vendor": "BizIQ", "request": "Paid Google ads options", "details": "Tiana said she'd ask her colleague Jake what paid Google ads would look like", "how": "Call", "status": "Requested", "response": "No answer yet", "follow": "2026-12-18", "link": ""},
+  {"id": "v4", "date": "2026-12-16", "vendor": "BizIQ", "request": "Remove adolescent program wording ASAP", "details": "Adolescent page becomes a general residential page (no gender or age range); remove adolescent references site-wide; stop adolescent keywords; redirect the old page; hold any JTOP page until Brian confirms", "how": "Email", "status": "Requested", "response": "Asked for go-live date", "follow": "2026-12-18", "link": ""},
+  {"id": "v5", "date": "2026-12-10", "vendor": "BizIQ", "request": "Copy Joey, Jeremy and Elyssa on all meetings and reports", "details": "Elyssa confirmed on the Dec 18 invite; confirm Joey and Jeremy", "how": "Email", "status": "In progress", "response": "Tiana agreed", "follow": "2026-12-18", "link": ""},
+  {"id": "v6", "date": "2026-12-09", "vendor": "Adept Computers", "request": "Remove WatchGuard from adolescent laptops", "details": "Pedro leading; Brian assisting", "how": "Email", "status": "Delivered", "response": "Mark started the uninstall 2026-12-16", "follow": "", "link": ""},
+  {"id": "v7", "date": "2026-12-08", "vendor": "Custom Graphix", "request": "Two sample STS van decals", "details": "Paid Dec 8; samples to Pedro Dec 15 for Katrina", "how": "Email", "status": "Delivered", "response": "Picked up 2026-12-14", "follow": "", "link": ""},
+  {"id": "v8", "date": "2026-12-14", "vendor": "RingCentral", "request": "Carrier registration for texting", "details": "Required before turning on texting for staff", "how": "Online", "status": "In progress", "response": "Pending approval", "follow": "2026-12-21", "link": ""},
+  {"id": "v9", "date": "2026-12-03", "vendor": "AHCCCS/CP-AO", "request": "HEAplus org application (Elyssa as site admin, plus assistors)", "details": "AHCCCS asked for more info Dec 4; hire dates needed from Mimi", "how": "Email", "status": "Waiting on us", "response": "Waiting on hire dates", "follow": "2026-12-18", "link": ""}
+];
+var VF = { vendor: '', status: '', all: false, asc: false };
+function vRows() { return (TR && TR.vendors && Array.isArray(TR.vendors.rows)) ? TR.vendors.rows : []; }
+function vOpen(r) { return r.status !== 'Delivered' && r.status !== 'Dropped'; }
+function vToday() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function vLate(r) { return vOpen(r) && !!r.follow && r.follow < vToday(); }
+function vOpts(list, sel, blank) {
+  return (blank ? '<option value="">' + blank + '</option>' : '') + list.map(function (o) { return '<option' + (o === sel ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('');
+}
+function vendorHtml() {
+  if (!canImport()) { return ''; }
+  var all = vRows(), open = all.filter(vOpen), late = all.filter(vLate);
+  var list = all.filter(function (r) {
+    return (VF.all || VF.status || vOpen(r)) && (!VF.vendor || r.vendor === VF.vendor) && (!VF.status || r.status === VF.status);
+  }).sort(function (a, b) { var c = a.date < b.date ? -1 : a.date > b.date ? 1 : 0; return VF.asc ? c : -c; });
+  var dis = BUSY ? ' disabled' : '';
+  return '<div class="psec" id="vendors">' +
+    '<div class="eyebrow">Vendors</div>' +
+    '<h2 style="font-size:22px;margin:6px 0 0">Vendor Requests Log: what we asked for, and when</h2>' +
+    '<p class="lead">A running record of every request made to an outside vendor: what was asked, when, and whether the vendor delivered. ' +
+      'Rows past their follow-up date are highlighted until they are Delivered or Dropped.</p>' +
+    '<div class="ptools"><div class="chips"><span class="c"><b>' + open.length + '</b> open</span>' +
+      '<span class="c' + (late.length ? ' vlatec' : '') + '"><b>' + late.length + '</b> past follow-up</span><span class="c">' + all.length + ' total</span></div>' +
+      '<button type="button" class="btn" id="v-new"' + dis + '>+ New vendor request</button></div>' +
+    '<div class="vfilter"><label>Vendor <select id="vf-vendor">' + vOpts(V_VENDORS, VF.vendor, 'All vendors') + '</select></label>' +
+      '<label>Status <select id="vf-status">' + vOpts(V_STATUS, VF.status, VF.all ? 'All statuses' : 'Open') + '</select></label>' +
+      '<button type="button" class="btn ghost" id="v-sort">Date: ' + (VF.asc ? 'oldest first ▲' : 'newest first ▼') + '</button>' +
+      '<label class="vall"><input type="checkbox" id="vf-all"' + (VF.all ? ' checked' : '') + '> Show all, including Delivered and Dropped</label></div>' +
+    (list.length ? '<div class="tw"><table class="ptable vtable"><thead><tr>' +
+      '<th>Date requested</th>' +
+      '<th>Vendor</th><th>Request</th><th>How</th><th>Status</th><th>Vendor response / due</th><th>Follow-up</th><th><span class="vh">Edit</span></th></tr></thead><tbody>' +
+      list.map(function (r) {
+        var late = vLate(r), link = /^(https?:\/\/|mailto:)/i.test(r.link || '') ? r.link : '';
+        return '<tr' + (late ? ' class="vlate"' : '') + '><td style="white-space:nowrap">' + esc(r.date) + '</td><td>' + esc(r.vendor) + '</td>' +
+          '<td class="pitem"><b>' + esc(r.request) + '</b>' + (r.details ? '<div class="vdet">' + esc(r.details) + '</div>' : '') +
+            (link ? '<div class="vdet"><a href="' + esc(link) + '" target="_blank" rel="noopener">Open link</a></div>' : '') + '</td>' +
+          '<td>' + esc(r.how || '—') + '</td>' +
+          '<td><select class="vstat" data-vstat="' + esc(r.id) + '" aria-label="Status"' + dis + '>' + vOpts(V_STATUS, r.status) + '</select></td>' +
+          '<td>' + esc(r.response || '—') + '</td>' +
+          '<td style="white-space:nowrap">' + esc(r.follow || '—') + (late ? '<div><span class="tag lo">past follow-up</span></div>' : '') + '</td>' +
+          '<td><button type="button" class="btn ghost pedit" data-vedit="' + esc(r.id) + '"' + dis + '>Edit</button></td></tr>';
+      }).join('') + '</tbody></table></div>'
+      : '<p class="sub" style="margin:12px 0">' + (all.length ? 'No requests match these filters.' : 'No vendor requests logged yet.') + '</p>') +
+    '</div>';
+}
+function vSave() { return saveTracker('vendors'); }
+function openVendor(id) {
+  var cur = null; vRows().forEach(function (r) { if (r.id === id) { cur = r; } });
+  var r = cur || { date: vToday(), vendor: 'BizIQ', request: '', details: '', how: 'Email', status: 'Requested', response: '', follow: '', link: '' };
+  var d = document.getElementById('pvendor');
+  if (!d) { d = document.createElement('dialog'); d.id = 'pvendor'; document.body.appendChild(d); }
+  d.innerHTML = '<form class="pm" id="pv-form" novalidate>' +
+    '<div class="pm-head"><h3>' + (cur ? 'Edit vendor request' : 'New vendor request') + '</h3><button type="button" class="pm-x" id="pv-close" aria-label="Close">×</button></div>' +
+    '<div class="pm-grid">' +
+      '<label class="pm-f">Date requested<input type="date" id="pv-date" value="' + esc(r.date) + '" required></label>' +
+      '<label class="pm-f">Vendor<select id="pv-vendor">' + vOpts(V_VENDORS.indexOf(r.vendor) < 0 ? V_VENDORS.concat([r.vendor]) : V_VENDORS, r.vendor) + '</select></label>' +
+      '<label class="pm-f pm-wide">Request<input type="text" id="pv-request" maxlength="160" value="' + esc(r.request) + '" placeholder="Short title" required></label>' +
+      '<label class="pm-f pm-wide">Details<textarea id="pv-details" rows="3" maxlength="600" placeholder="One or two lines">' + esc(r.details) + '</textarea></label>' +
+      '<label class="pm-f">How requested<select id="pv-how">' + vOpts(V_HOW, r.how) + '</select></label>' +
+      '<label class="pm-f">Status<select id="pv-status">' + vOpts(V_STATUS, r.status) + '</select></label>' +
+      '<label class="pm-f pm-wide">Vendor response / due date<input type="text" id="pv-response" maxlength="200" value="' + esc(r.response) + '"></label>' +
+      '<label class="pm-f">Follow-up date<input type="date" id="pv-follow" value="' + esc(r.follow) + '"></label>' +
+      '<label class="pm-f">Link (email or doc, optional)<input type="url" id="pv-link" maxlength="500" value="' + esc(r.link) + '" placeholder="https://…"></label>' +
+    '</div><p class="pm-sub" id="pv-msg" role="alert"></p>' +
+    '<div class="pm-foot"><div>' + (cur ? '<button type="button" class="btn ghost" id="pv-del">Delete</button>' : '') + '</div>' +
+      '<div><button type="button" class="btn ghost" id="pv-cancel">Cancel</button><button type="submit" class="btn">Save</button></div></div></form>';
+  var val = function (k) { return document.getElementById('pv-' + k).value.trim(); };
+  var close = function () { d.close(); };
+  document.getElementById('pv-close').onclick = close; document.getElementById('pv-cancel').onclick = close;
+  if (cur) { document.getElementById('pv-del').onclick = function () {
+    if (!confirm('Delete this vendor request from the log?')) { return; }
+    TR.vendors.rows = vRows().filter(function (x) { return x.id !== id; }); close(); vSave(); render();
+  }; }
+  document.getElementById('pv-form').onsubmit = function (e) {
+    e.preventDefault();
+    if (!val('date') || !val('request')) { document.getElementById('pv-msg').textContent = 'Give the request a date and a short title.'; return; }
+    var link = val('link');
+    if (link && !/^(https?:\/\/|mailto:)/i.test(link)) { document.getElementById('pv-msg').textContent = 'The link must start with https:// (or mailto:).'; return; }
+    var row = cur || { id: 'v' + Date.now() };
+    ['date', 'vendor', 'request', 'details', 'how', 'status', 'response', 'follow', 'link'].forEach(function (k) { row[k] = val(k); });
+    if (!cur) { if (!TR.vendors || !Array.isArray(TR.vendors.rows)) { TR.vendors = { rows: [] }; } TR.vendors.rows.push(row); }
+    close(); vSave(); render();
+  };
+  d.showModal();
+}
+function wireVendors() {
+  on('#v-new', 'click', function () { openVendor(null); });
+  on('[data-vedit]', 'click', function () { openVendor(this.getAttribute('data-vedit')); });
+  on('[data-vstat]', 'change', function () {
+    var id = this.getAttribute('data-vstat'), v = this.value;
+    vRows().forEach(function (r) { if (r.id === id) { r.status = v; } }); vSave(); render();
+  });
+  on('#vf-vendor', 'change', function () { VF.vendor = this.value; render(); });
+  on('#vf-status', 'change', function () { VF.status = this.value; render(); });
+  on('#vf-all', 'change', function () { VF.all = this.checked; render(); });
+  on('#v-sort', 'click', function () { VF.asc = !VF.asc; render(); });
 }
 
 /* ── Leadership requests: rows whose source starts 'Leadership request' ── */
@@ -1373,6 +1500,7 @@ function render() {
         sectionHtml('help', 'Request help', 'Need a hand with a rock or project? Ask here and name who you\'d like to help. ' +
           'Open a request to message them about it; type @ to tag someone so they get an alert.', helps, 'Request') +
         (leads.length || canImport() ? leadershipHtml(leads) : '') +
+        vendorHtml() +
         (lsGet(PW_KEY) !== null ? '<p class="sub" style="margin-top:14px">Using the shared team password — ' +
           '<a href="' + esc(SM.signInUrl('projects.html')) + '">sign in with your account</a> to message and get alerts. ' +
           '<a href="#" id="signout">Forget the team password on this browser</a></p>' : '') +
@@ -1576,7 +1704,7 @@ function wire() {
   on('#np-copy', 'click', function () { copyStatus(this); });
   on('#np-import', 'click', pickImport);
   on('#pp-match', 'click', openPending);
-  if (TR) { wireTracker(); }
+  if (TR) { wireTracker(); wireVendors(); }
   on('[data-upd]', 'click', function () { openModal(this.getAttribute('data-upd'), null, true); });
   on('[data-new]', 'click', function () { openModal(null, this.getAttribute('data-new')); });
   on('[data-edit]', 'click', function () { openModal(this.getAttribute('data-edit')); });

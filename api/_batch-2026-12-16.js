@@ -463,7 +463,7 @@ module.exports = {
    "status": "On-track",
    "importance": "Hot",
    "due": "2026-12-18",
-   "notes": "2:30 pm. Bring the full report list; adolescent page change (U8); confirm Jeremy invited"
+   "notes": "2:30 pm. Bring the full report list; adolescent page change (U8); confirm Jeremy invited\nOn the last review call (Oct 16), Brian asked BizIQ to push more commercial insurance content on the website; Tiana said they may have a plugin for it. On Dec 16, Brian emailed Tiana to remove adolescent wording ASAP (adolescent page becomes general residential) and to follow up on commercial insurance updates."
   },
   {
    "title": "Case manager business cards and postcards",

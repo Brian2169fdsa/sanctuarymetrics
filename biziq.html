@@ -837,6 +837,17 @@ var EXTRA = [
   { id: 'work', label: 'Work delivered', fn: workPage }
 ];
 
+/* Brian's own notes, shown at the bottom of every view */
+var NOTES = [
+  { by: 'Brian', on: 'Dec 16', text: 'On the last BizIQ review call (Oct 16), I asked BizIQ to push more commercial insurance content on the website to raise our visibility with commercially insured callers. Tiana said BizIQ may have a plugin for this.' },
+  { by: 'Brian', on: 'Dec 16', text: 'Before the Dec 18 review, I\'m emailing Tiana to (1) remove adolescent program wording from our website as soon as possible and turn the adolescent page into a general residential page, and (2) follow up on the commercial insurance updates and the plugin.' }
+];
+function notesHtml() {
+  return '<section id="biznotes" style="margin:28px 0 8px;padding:14px 18px;border-left:4px solid #e08a2e;background:#fcf8ee;border-radius:8px">' +
+    '<h3 style="margin:0 0 8px">Notes</h3>' + NOTES.map(function (n) {
+      return '<p style="margin:0 0 8px;overflow-wrap:anywhere"><b>Note (' + n.by + ', ' + n.on + '):</b> ' + n.text + '</p>';
+    }).join('') + '</section>';
+}
 function render(view) {
   var extra = null;
   EXTRA.forEach(function (x) { if (x.id === view) { extra = x; } });
@@ -846,7 +857,7 @@ function render(view) {
   document.getElementById('sheet').innerHTML =
     pageHeader('BizIQ Reports', (extra ? extra.label : (one ? monthName(view) + ' report' : 'Since launch')) + ' &nbsp;·&nbsp; Internal / Confidential',
       'BizIQ portal as of Dec 10, 2026', 'biziq') +
-    viewBar(view) + (extra ? extra.fn() : (one ? monthPage(view) : page() + reportLinks())) +
+    viewBar(view) + (extra ? extra.fn() : (one ? monthPage(view) : page() + reportLinks())) + notesHtml() +
     pageFooter('BizIQ marketing portal and monthly reports');
   applyDataLabels();
   document.getElementById('bizview').addEventListener('change', function () { go(this.value, true); });
