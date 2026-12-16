@@ -59,6 +59,13 @@
      PUT    ?action=order {order: ['row:<id>' | 'seed:<title>', …]}
                           drag-and-drop priority: rank 1, 2, 3… in that order
                           (needs the rank column: supabase/projects-priority.sql)
+   Updates: PATCH and PUT also take, beside the fields,
+     add_update: { text, waiting_on }   a dated update on the project; the
+                                        newest one's waiting_on is who it is
+                                        waiting on now (empty = no one)
+     remove_update: '<at>'              take one back
+   They live in the updates column (supabase/project-updates.sql) and are
+   never sent to staff, who only follow their own requests.
    A cancelled project is status 'Cancelled' (prev_status keeps what it was).
    Rocks (source 'Team rock') and help requests (source 'Help request') are
    rows like any other, shown in their own sections; their titles can change.
@@ -135,6 +142,25 @@ async function addStarters(me, batch) {
     await projectWrite('POST', '', Object.assign({ status: 'On-track', notes: null }, r, { seed_key: null }, addedBy(me)));
   }
   return true;
+}
+
+/* dated updates on a project: the list after adding and/or removing one, or
+   undefined when the request doesn't touch updates. who and when are stamped
+   here, never taken from the page. */
+const UPDATES_KEPT = 300;
+async function updatesAfter(filter, body, me, now) {
+  const add = body && body.add_update, remove = body && body.remove_update;
+  if (!add && !remove) { return undefined; }
+  const cur = await supabase('GET', '?select=updates&' + filter);
+  let list = cur.length && Array.isArray(cur[0].updates) ? cur[0].updates : [];
+  if (remove) { list = list.filter(function (u) { return u.at !== String(remove); }); }
+  if (add) {
+    const text = String(add.text || '').trim().slice(0, 1000);
+    const waiting = String(add.waiting_on || '').trim().slice(0, 200);
+    if (!text && !waiting) { throw new Error('An update must be given some text.'); }
+    list = list.concat([{ at: now, by: me ? me.name : '', text: text, waiting_on: waiting || null }]).slice(-UPDATES_KEPT);
+  }
+  return list;
 }
 
 /* keep only known columns; empty strings become null so dates stay valid */
@@ -218,7 +244,7 @@ async function handler(req, res) {
         if (added) { rows = await supabase('GET', q); }
       }
       rows = rows.filter(function (r) { return STARTER_KEYS.indexOf(r.seed_key) < 0; });
-      rows.forEach(function (r) { r.theme = themeOf(r).key; });
+      rows.forEach(function (r) { r.theme = themeOf(r).key; if (staff) { delete r.updates; } });
       return sendJSON(res, 200, { rows: rows, staff: staff });
     }
     if (staff) {
@@ -236,7 +262,10 @@ async function handler(req, res) {
 
     if (req.method === 'PATCH') {
       if (!/^[0-9a-f-]{36}$/i.test(id || '')) { return sendJSON(res, 400, { error: 'id', message: 'Missing or bad id.' }); }
-      const fields = clean(await readBody(req));
+      const body = await readBody(req);
+      const fields = clean(body);
+      const updates = await updatesAfter('id=eq.' + id, body, me, now);
+      if (updates) { fields.updates = updates; }
       /* project titles are fixed once added; rocks and help requests can be renamed */
       const title = fields.title;
       delete fields.title;
@@ -284,6 +313,8 @@ async function handler(req, res) {
       fields.updated_at = now;
       if (me) { fields.updated_by_name = me.name; }
       const key = '?seed_key=eq.' + encodeURIComponent(seedKey);
+      const updates = await updatesAfter(key.slice(1), body, me, now);
+      if (updates) { fields.updates = updates; }
       let rows = await projectWrite('PATCH', key, fields);
       if (!rows.length) {
         /* first edit to this rock: insert, without letting the table's
@@ -311,11 +342,11 @@ async function handler(req, res) {
   } catch (e) {
     const bad = /must be |rank must|Not an email|Too many invitees|JSON|body too large/.test(e.message);
     /* PGRST204 = a column the page sent doesn't exist yet (table not migrated) */
-    const missingColumn = /PGRST204|Could not find the .* column/.test(e.message);
+    const missingColumn = /PGRST204|Could not find the .* column|42703|column .* does not exist/.test(e.message);
     return sendJSON(res, bad ? 400 : 502, {
       error: bad ? 'bad_request' : (missingColumn ? 'schema' : 'storage'),
       message: bad ? e.message
-        : missingColumn ? 'The projects table is missing a newer column — run supabase/projects-priority.sql (or ALL.sql) in Supabase.'
+        : missingColumn ? 'The projects table is missing a newer column — run supabase/project-updates.sql and projects-priority.sql (or ALL.sql) in Supabase.'
         : 'Could not reach the projects database. ' + (e.status === 404 ? 'Check the projects table exists.' : 'Try again shortly.')
     });
   }

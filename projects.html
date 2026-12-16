@@ -64,6 +64,19 @@ body.pdragging{cursor:grabbing;user-select:none}
 .pm-meet{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pm-teams{background:#5B5FC7!important}
 .pm-teams:hover{background:#4a4eb0!important}
+.pupd{margin-top:5px;font-size:12.5px;line-height:1.45;color:var(--ink,#22313a);overflow-wrap:anywhere}
+.pupd .when{color:var(--muted)}
+.pupd .tag{margin-right:6px}
+.pm-upd{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#dfe6ea)}
+.pm-upd h4{margin:0 0 8px;font-size:13px}
+.pm-upd-add{display:grid;grid-template-columns:1fr 180px auto;gap:8px;align-items:end}
+.pm-upd-add input{width:100%}
+.pm-upd-list{list-style:none;margin:10px 0 0;padding:0;max-height:220px;overflow:auto}
+.pm-upd-list li{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line,#dfe6ea);font-size:13px;line-height:1.45}
+.pm-upd-list li>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.pm-upd-list .when{display:block;font-size:11.5px;color:var(--muted)}
+.pm-upd-x{border:0;background:none;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;min-width:32px;min-height:32px}
+@media(max-width:640px){.pm-upd-add{grid-template-columns:1fr}}
 .pm-hint{flex-basis:100%;margin:2px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
 .pinv{font-size:12px;color:var(--muted)}
 .pm-err{margin-top:14px;padding:10px 12px;border-radius:9px;background:#fbeae6;color:#8f2f1b;font-size:13px}
@@ -281,7 +294,9 @@ function l10Status(title) {
 function extras(r) {
   r = r || {};
   var who = { addedBy: r.created_by_name || '', addedAt: r.created_at || '', editedBy: r.updated_by_name || '', editedAt: r.updated_at || '' };
-  return Object.assign(who, { notes: r.notes || '', isEvent: !!r.is_event, eventDate: r.event_date || '', eventAddress: r.event_address || '',
+  var ups = Array.isArray(r.updates) ? r.updates : [], last = ups[ups.length - 1];
+  return Object.assign(who, { updates: ups, lastUpdate: last || null, waitingOn: last && last.waiting_on ? last.waiting_on : '',
+           notes: r.notes || '', isEvent: !!r.is_event, eventDate: r.event_date || '', eventAddress: r.event_address || '',
            eventTime: r.event_time || '', eventDuration: r.event_duration || 60, attendees: r.attendees || '' });
 }
 /* "Added by Kim Aycock · Oct 21 · last change by Brian Reinhart, 2:14 PM" */
@@ -392,6 +407,10 @@ function rowsHtml(items, withGrip) {
       (mc && mc.total ? '<span class="pmsg' + (mc.unread ? ' new' : '') + '" title="' + mc.total + ' message' + (mc.total === 1 ? '' : 's') +
         (mc.unread ? ', ' + mc.unread + ' new' : '') + '">💬 ' + (mc.unread ? mc.unread + ' new' : mc.total) + '</span>' : '');
     if (it.notes) { item += '<div class="pnotes">' + esc(it.notes) + '</div>'; }
+    if (it.lastUpdate && !STAFF) {
+      item += '<div class="pupd">' + (it.waitingOn ? '<span class="tag eq">Waiting on ' + esc(it.waitingOn) + '</span>' : '') +
+        esc(it.lastUpdate.text) + ' <span class="when">· ' + esc(msgTime(it.lastUpdate.at)) + '</span></div>';
+    }
     var by = whoLine(it, true);
     if (by) { item += '<div class="pby">' + esc(by) + '</div>'; }
     if (it.isEvent) {
@@ -410,7 +429,8 @@ function rowsHtml(items, withGrip) {
       '<td><span class="tag ' + tagFor(it.status) + '">' + esc(it.status) + '</span></td>' +
       '<td>' + (it.importance ? '<span class="tag ' + it.importance.toLowerCase() + '">' + esc(it.importance) + '</span>' : '—') + '</td>' +
       '<td style="white-space:nowrap">' + (it.due ? esc(fmtDate(it.due)) : '—') + '</td>' +
-      '<td><button type="button" class="btn ghost pedit" data-edit="' + ref + '"' + dis + '>Edit</button></td>' +
+      '<td style="white-space:nowrap"><button type="button" class="btn ghost pedit" data-upd="' + ref + '"' + dis + '>+ Update</button> ' +
+        '<button type="button" class="btn ghost pedit" data-edit="' + ref + '"' + dis + '>Edit</button></td>' +
     '</tr>';
   });
   return s;
@@ -495,7 +515,7 @@ function modalEl() {
   return d;
 }
 var MODAL_KIND = 'project';   /* what a new item from the popover is: project, rock or help */
-function openModal(ref, newKind) {
+function openModal(ref, newKind, focusUpdate) {
   MODAL_REF = ref || null;
   var it = ref ? itemByRef(ref) : { title: '', owner: '', status: newKind === 'help' ? 'New' : 'On-track', importance: '', due: '', notes: '',
                                     isEvent: false, eventDate: '', eventAddress: '', seed: false, kind: newKind || 'project' };
@@ -547,6 +567,7 @@ function openModal(ref, newKind) {
           '</div>' +
         '</div>' +
       '</div>' +
+      (ref && !STAFF ? updatesPane(it) : '') +
       '<div class="pm-err" id="pm-err" role="alert" hidden></div>' +
       '<div class="pm-foot">' +
         '<div>' + (ref && !seed ? '<button type="button" class="btn ghost" id="pm-del">Remove ' + K.one + '</button> ' : '') +
@@ -592,8 +613,9 @@ function openModal(ref, newKind) {
       modalWork(api('DELETE', '?id=' + encodeURIComponent(it.id)));
     });
   }
+  if (ref && !STAFF) { wireUpdates(ref); }
   if (typeof d.showModal === 'function') { d.showModal(); } else { d.setAttribute('open', ''); }
-  document.getElementById(seed ? 'pm-s' : 'pm-t').focus();
+  document.getElementById(focusUpdate && document.getElementById('pu-text') ? 'pu-text' : seed ? 'pm-s' : 'pm-t').focus();
   /* staff can read their request and message about it, not change it */
   if (STAFF) {
     document.querySelectorAll('#pm-form input, #pm-form select, #pm-form textarea').forEach(function (el) { el.disabled = true; });
@@ -606,6 +628,73 @@ function openModal(ref, newKind) {
     document.getElementById('pm-cancel').textContent = 'Close';
   }
   if (ref) { startChat(ref); }
+}
+
+/* ── dated updates on a project ────────────────────────────────────────────
+   "Spoke with Ben, waiting on job titles." Each one is stamped with who and
+   when by the server. The newest update's "waiting on" is who the project is
+   waiting on now; add an update with that box empty to clear it.           */
+function updatesPane(it) {
+  var list = it.updates.slice().reverse();
+  return '<div class="pm-upd"><h4>Updates' + (it.waitingOn ? ' · <span class="tag eq">Waiting on ' + esc(it.waitingOn) + '</span>' : '') + '</h4>' +
+    '<div class="pm-upd-add">' +
+      '<label class="pm-f">What happened?<input type="text" id="pu-text" maxlength="1000" placeholder="e.g. Spoke with Ben about the cards"></label>' +
+      '<label class="pm-f">Waiting on<input type="text" id="pu-wait" maxlength="200" placeholder="no one"></label>' +
+      '<button type="button" class="btn" id="pu-add">Add update</button>' +
+    '</div>' +
+    (list.length ? '<ul class="pm-upd-list">' + list.map(function (u) {
+      return '<li><div>' + esc(u.text) + (u.waiting_on ? ' <span class="tag eq">Waiting on ' + esc(u.waiting_on) + '</span>' : '') +
+        '<span class="when">' + esc(msgTime(u.at)) + (u.by ? ' · ' + esc(u.by) : '') + '</span></div>' +
+        '<button type="button" class="pm-upd-x" data-rmupd="' + esc(u.at) + '" aria-label="Remove this update" title="Remove this update">×</button></li>';
+    }).join('') + '</ul>' : '<p class="pm-hint">No updates yet. Add one each time something moves, so the list shows where it stands.</p>') +
+  '</div>';
+}
+function sendUpdate(ref, body) {
+  if (ref.indexOf('seed:') === 0) { return api('PUT', '', Object.assign({ seed_key: ref.slice(5), fields: {} }, body)); }
+  return api('PATCH', '?id=' + encodeURIComponent(ref.slice(4)), body);
+}
+/* save, re-read the list and reopen the popover on its updates */
+function updateWork(ref, body) {
+  var btn = document.getElementById('pu-add');
+  btn.disabled = true; modalError('');
+  return sendUpdate(ref, body).then(load).then(function () { render(); openModal(ref, null, true); }, function (e) {
+    if (e.code === 'password' || e.code === 'signin') { closeModal(); fail(e); return; }
+    btn.disabled = false; modalError(e.message);
+  });
+}
+function wireUpdates(ref) {
+  function add() {
+    var text = document.getElementById('pu-text').value.trim(), wait = document.getElementById('pu-wait').value.trim();
+    if (!text && !wait) { modalError('Type what happened first.'); document.getElementById('pu-text').focus(); return; }
+    updateWork(ref, { add_update: { text: text || 'Waiting on ' + wait, waiting_on: wait } });
+  }
+  document.getElementById('pu-add').addEventListener('click', add);
+  ['pu-text', 'pu-wait'].forEach(function (id) {
+    document.getElementById(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+  });
+  document.querySelectorAll('[data-rmupd]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (confirm('Remove this update?')) { updateWork(ref, { remove_update: b.getAttribute('data-rmupd') }); }
+    });
+  });
+}
+/* the whole list as plain text, for pasting into an email, a meeting note or a chat */
+function statusText() {
+  var out = ['Project status as of ' + new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), ''];
+  seedItems().concat(customItems()).forEach(function (it) {
+    out.push((isClosed(it.status) ? '[closed] ' : '') + it.title);
+    out.push('  Owner: ' + (it.owner || '—') + ' | Status: ' + it.status + ' | Importance: ' + (it.importance || '—') + ' | Due: ' + (it.due || '—') +
+      (it.kind && it.kind !== 'project' ? ' | Kind: ' + it.kind : it.seed ? ' | Kind: L10 rock' : ''));
+    if (it.waitingOn) { out.push('  Waiting on: ' + it.waitingOn); }
+    if (it.lastUpdate) { out.push('  Latest update (' + String(it.lastUpdate.at).slice(0, 10) + '): ' + it.lastUpdate.text); }
+    out.push('');
+  });
+  return out.join('\n');
+}
+function copyStatus(btn) {
+  var text = statusText(), done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy status list'; }, 1800); };
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { prompt('Copy the list:', text); }); }
+  else { prompt('Copy the list:', text); }
 }
 
 /* ── the project's message thread ─────────────────────────────────────── */
@@ -946,7 +1035,8 @@ function render() {
         (BUSY ? ' <b>Saving…</b>' : '') + '</p>' +
         urgentHtml(urgent) +
         '<div class="ptools">' + chips(items) +
-          '<button type="button" class="btn" id="np-open"' + (BUSY ? ' disabled' : '') + '>+ New project</button></div>' +
+          '<span><button type="button" class="btn ghost" id="np-copy">Copy status list</button> ' +
+          '<button type="button" class="btn" id="np-open"' + (BUSY ? ' disabled' : '') + '>+ New project</button></span></div>' +
         '<p class="porder-msg" id="porder-msg">Drag the <b>⋮⋮</b> handle to set priority (1 = top). Everyone sees the same order.</p>' +
         '<div class="tw"><table class="ptable"><thead><tr><th title="Priority">#</th><th>Done</th><th>Item</th><th>Owner</th><th>Status</th>' +
         '<th>Importance</th><th>Due</th><th><span class="vh">Edit</span></th></tr></thead>' +
@@ -1154,6 +1244,8 @@ function wire() {
   on('#use-acct', 'click', function (e) { e.preventDefault(); ERROR = ''; STATE = 'signin'; render(); });
 
   on('#np-open', 'click', function () { openModal(null); });
+  on('#np-copy', 'click', function () { copyStatus(this); });
+  on('[data-upd]', 'click', function () { openModal(this.getAttribute('data-upd'), null, true); });
   on('[data-new]', 'click', function () { openModal(null, this.getAttribute('data-new')); });
   on('[data-edit]', 'click', function () { openModal(this.getAttribute('data-edit')); });
   wireReorder();
