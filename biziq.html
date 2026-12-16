@@ -238,11 +238,13 @@ function more() {
   });
   issues.push('<b>' + C.in_progress + ' content items show as in progress, but the portal\'s In Progress tab is empty.</b> ' +
     'Worth asking BizIQ what the ' + C.in_progress + ' are and when they are due.');
+  issues.push('<b>The Google profile lists no weekend hours and only one attribute is set.</b> ' + fmt(wkend) + ' calls last quarter came on a weekend. Ask BizIQ to review the profile details with us.');
   issues.push('<b>' + (rep1()) + ' one-star Google reviews.</b> Ask BizIQ whether each has a response posted.');
 
   return '<section>' + sechead('When people call', COLOR, 'source: BizIQ portal, Google Business Profile', 'last quarter, as of Dec 10, 2026') +
       card('Calls from the Google profile by day of week', vbar(wdPts, COLOR, chartW(false)),
         fmt(wkend) + ' of ' + fmt(wdTotal) + ' calls (' + r1(wkend / wdTotal * 100) + '%) came on a Saturday or Sunday.') +
+      more_link('profile', 'See search terms, views by device and profile details →') +
     '</section>' +
 
     '<section>' + sechead('What BizIQ has produced', COLOR, 'source: BizIQ portal, Content and Projects', 'May 26 – Dec 10, 2026') +
@@ -252,6 +254,8 @@ function more() {
         { lab: 'Onboarding tasks completed', num: pr.complete + ' of ' + pr.total, note: day(pr.first) + ' – ' + day(pr.last) + ', 2026' }
       ], 3) +
       card('Content completed', table(['Date', 'Type', 'Title'], content, { title: 2 })) +
+      more_link('work', 'See all ' + pr.total + ' setup tasks and what is switched on →') +
+      more_link('social', 'See the Facebook posts and numbers BizIQ reports →') +
     '</section>' +
 
     '<section>' + sechead('Website health', COLOR, 'source: BizIQ portal, Website Health', 'as of Dec 10, 2026') +
@@ -424,6 +428,9 @@ function rankingsPage() {
   var histRows = full.map(function (d) { return [d.date].concat(d.counts.map(function (n) { return fmt(n); })); });
   var topPts = full.map(function (d) { return { label: d.date, value: d.counts[0] + d.counts[1] }; });
   var miss = P.keywordsNotRanked.map(function (k) { return [esc(k)]; });
+  var nk = P.newKeywords;
+  var nkPts = nk.google.map(function (g, i) { return { label: g.date, value: g.value + nk.maps[i].value }; });
+  var impRows = P.keywordsImproved.map(function (x) { return [x.date, fmt(x.google), fmt(x.maps)]; });
 
   return '<section>' +
       '<div class="eyebrow">BizIQ · rank tracker</div>' +
@@ -454,6 +461,18 @@ function rankingsPage() {
       '</div>' +
       card('Results by position, each weekly run', table(['Week', '#1', '#2–5', '#6–10', '#11–20', '#21–50', '#51+'], histRows, { phone: 'scroll' }),
         'Two partial tracker runs (Nov 8 and Dec 8) are left out because they counted only a few results.') +
+    '</section>' +
+
+    '<section>' + sechead('New keywords found', COLOR, 'source: BizIQ portal, Local SEO Keywords', nk.google[0].date + ' – ' + nk.google[nk.google.length - 1].date + ', 2026') +
+      kpis([
+        { lab: 'New keywords on Google', num: fmt(R.new_keywords_found.google), note: 'searches we newly appeared for' },
+        { lab: 'New keywords on Google Maps', num: fmt(R.new_keywords_found.google_maps), note: 'same period' },
+        { lab: 'New keywords on Bing', num: fmt(R.new_keywords_found.bing), note: 'the Bing tracker had an outage' }
+      ], 3) +
+      '<div class="grid2">' +
+        card('New keywords found at each tracker run', vbar(nkPts, COLOR, W), 'Google and Google Maps together. Nov 8 and Dec 8 were partial runs.') +
+        card('Keywords that improved in rank, last 30 days', table(['Run', 'Google', 'Google Maps'], impRows), 'As charted in the portal. Bing and Yahoo show zero.') +
+      '</div>' +
     '</section>' +
 
     '<section>' + sechead('Searches where we do not rank yet', COLOR, 'no top-50 position in any result type on Dec 9', '') +
@@ -525,6 +544,9 @@ function websitePage() {
   var peak = mk[1], lastM = mk[mk.length - 1];
   var pages = A.pages.map(function (p) { return [esc(p[0] === '/' ? '/ (home page)' : p[0]), fmt(p[2]), fmt(p[1])]; });
   var refs = A.referrals.map(function (r) { return [esc(r[0]), fmt(r[1])]; });
+  var dayPts = A.daily.map(function (d) { return { label: d.day, value: d.sessions }; });
+  var busiest = A.daily[0], quiet = A.daily[0];
+  A.daily.forEach(function (d) { if (d.sessions > busiest.sessions) { busiest = d; } if (d.sessions < quiet.sessions) { quiet = d; } });
   var thanks = null; A.pages.forEach(function (p) { if (p[0] === '/thank-you') { thanks = p[2]; } });
 
   return '<section>' +
@@ -546,6 +568,11 @@ function websitePage() {
       card('Website sessions per month', vbar(monthPts, COLOR, chartW(false)),
         'Tracking began partway through June. Sessions were ' + fmt(sm[peak]) + ' in ' + mon(peak) + ' and ' + fmt(sm[lastM]) + ' in ' + mon(lastM) +
         ', down ' + r1(Math.abs(pct(sm[lastM], sm[peak]))) + '%.') +
+    '</section>' +
+
+    '<section>' + sechead('Sessions day by day', COLOR, 'source: BizIQ portal, Google Analytics', A.daily[0].day + ' – ' + A.daily[A.daily.length - 1].day + ', 2026') +
+      card('Website sessions per day', trend(dayPts, COLOR, chartW(false)),
+        'Busiest day: ' + busiest.day + ' with ' + fmt(busiest.sessions) + ' sessions. Quietest: ' + quiet.day + ' with ' + fmt(quiet.sessions) + '.') +
     '</section>' +
 
     '<section>' + sechead('Where visitors come from', COLOR, 'source: BizIQ portal, Google Analytics', A.range) +
@@ -624,11 +651,190 @@ function reviewsPage() {
       ])) +
     '</section>' + back();
 }
+/* ── detail views: work delivered, Google profile, Facebook ──────────── */
+function dated(iso) { return day(iso) + ', ' + iso.slice(0, 4); }
+function signedTag(txt) {
+  if (txt === 'New') { return { tag: 'hi', text: 'New' }; }
+  var n = +txt; return { tag: n > 0 ? 'hi' : (n < 0 ? 'lo' : 'eq'), text: (n > 0 ? '+' : '') + n };
+}
+function workPage() {
+  var W = chartW(true), C = P.content, pr = P.projects, T = P.tasks, L = P.listings.by_month, lk = Object.keys(L);
+  var byMonth = {}; T.forEach(function (t) { var m = t.date.slice(0, 7); byMonth[m] = (byMonth[m] || 0) + 1; });
+  var monthPts = Object.keys(byMonth).sort().map(function (m) { return { label: mon(m), value: byMonth[m] }; });
+  var PH = { Interview: 'Intake and planning', Development: 'Build', Launch: 'Launch' };
+  var phasePts = ['Interview', 'Development', 'Launch'].map(function (p) { return { label: PH[p], value: pr.byPhase[p] || 0 }; });
+  var taskRows = T.map(function (t) { return [dated(t.date), esc(t.task), PH[t.phase] || esc(t.phase)]; });
+  var content = P.contentCompleted.map(function (c) { return [dated(c.date), c.type === 'Blog' ? 'Blog post' : 'Service page', esc(c.title)]; });
+  var cMonth = {}; P.contentCompleted.forEach(function (c) { var m = c.date.slice(0, 7); cMonth[m] = (cMonth[m] || 0) + 1; });
+  var cPts = ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'].map(function (m) { return { label: mon(m), value: cMonth[m] || 0 }; });
+  var STATUS = { 'BizIQ ChatBot (0 visitors)': ['BizIQ ChatBot', { tag: 'eq', text: 'On · 0 visitors' }],
+    'Website leads': ['Website leads', { tag: 'eq', text: 'Empty' }], 'WordPress review system': ['Website review system', { tag: 'lo', text: 'Not connected' }] };
+  var off = P.notActive.map(function (n) { return STATUS[n] || [esc(n), { tag: 'eq', text: 'Not in our package' }]; });
+  var on = [['Google Business Profile', 'Views, calls, clicks and directions reported monthly'],
+    ['Local search rankings', fmt(P.rankings.keywords_tracked) + ' keywords tracked each week'],
+    ['Directory listings', fmt(L[lk[lk.length - 1]]) + ' directories found with our listing'],
+    ['Content', fmt(C.completed) + ' of ' + fmt(C.ordered) + ' items completed'],
+    ['Reputation', fmt(P.reputation.total) + ' Google reviews tracked'],
+    ['Social media', fmt(P.social.posts) + ' Facebook posts in the last 30 days'],
+    ['Monthly reports', fmt(P.monthly.length) + ' reports, May – Nov 2026']];
+
+  return '<section>' +
+      '<div class="eyebrow">BizIQ · projects and content</div>' +
+      '<h2 style="font-size:26px;margin:6px 0 0">Work delivered</h2>' +
+      '<p class="lead">Everything the portal lists as done for us since the ' + esc(P.package) + ' started on <b>May 18, 2026</b>: the setup project, ' +
+        'the content written, and which parts of the portal are in use. Captured <b>Dec 10, 2026</b>.</p>' +
+      kpis([
+        { lab: 'Setup tasks completed', num: pr.complete + ' of ' + pr.total, note: day(pr.first) + ' – ' + day(pr.last) + ', 2026' },
+        { lab: 'Content items completed', num: C.completed + ' of ' + C.ordered, note: C.blog_posts + ' blog posts · ' + C.web_pages + ' service pages' },
+        { lab: 'Directories that list us', num: fmt(L[lk[lk.length - 1]]), note: 'up from ' + fmt(L[lk[0]]) + ' in ' + mon(lk[0]) },
+        { lab: 'BizIQ staff on the setup', num: fmt(P.staffCount), note: 'people assigned a task' }
+      ], 4) +
+    '</section>' +
+
+    '<section>' + sechead('Setup project', COLOR, 'source: BizIQ portal, Projects', day(pr.first) + ' – ' + day(pr.last) + ', 2026') +
+      '<div class="grid2">' +
+        card('Tasks completed each month', vbar(monthPts, COLOR, W), 'All ' + pr.total + ' tasks show as complete. The portal dates the campaign launch at Jul 14.') +
+        card('Tasks by phase', hbar(phasePts, { W: W, color: COLOR }), 'Phases as the portal names them: Interview, Development, Launch.') +
+      '</div>' +
+      card('Every setup task, in the order it was completed', table(['Completed', 'Task', 'Phase'], taskRows, { title: 1 })) +
+    '</section>' +
+
+    '<section>' + sechead('Content written', COLOR, 'source: BizIQ portal, Content', 'Jun 17 – Nov 9, 2026') +
+      '<div class="grid2">' +
+        card('Items completed each month', vbar(cPts, COLOR, W), 'Two blog posts a month, plus three service pages in June. Nothing is listed for October.') +
+        card('Content summary', table(['Measure', 'Count'], [['Ordered', fmt(C.ordered)], ['Completed', fmt(C.completed)],
+          ['In progress', fmt(C.in_progress)], ['Blog posts', fmt(C.blog_posts)], ['Web pages', fmt(C.web_pages)], ['Other (email / SMS)', fmt(C.other_email_sms)]]),
+          'The summary shows ' + C.in_progress + ' in progress, but the portal\'s In Progress tab is empty.') +
+      '</div>' +
+      card('Content completed', table(['Date', 'Type', 'Title'], content, { title: 2 })) +
+    '</section>' +
+
+    '<section>' + sechead('What is switched on', COLOR, 'portal sections as of Dec 10, 2026', '') +
+      '<div class="grid2">' +
+        card('In use', table(['Service', 'What the portal shows'], on)) +
+        card('Not in use', table(['Service', 'Status'], off), 'Services marked "Requires Setup" in the portal are not part of the current package.') +
+      '</div>' +
+    '</section>' + back();
+}
+function profilePage() {
+  var W = chartW(true), G = P.gbp30, V = G.views, vw = P.gbpViewsWeekly, S = P.searchTerms, pf = P.profile;
+  var total = V.mobile_search + V.desktop_search + V.mobile_maps + V.desktop_maps;
+  var splitPts = [{ label: 'Search, mobile', value: V.mobile_search }, { label: 'Search, desktop', value: V.desktop_search },
+    { label: 'Maps, mobile', value: V.mobile_maps }, { label: 'Maps, desktop', value: V.desktop_maps }];
+  function tot(w) { return w.search_mobile + w.search_desktop + w.maps_mobile + w.maps_desktop; }
+  var weekPts = vw.map(function (w) { return { label: day(w.week), value: tot(w) }; });
+  var weekRows = vw.map(function (w) {
+    return [day(w.week), fmt(w.search_mobile), fmt(w.search_desktop), fmt(w.maps_mobile), fmt(w.maps_desktop), fmt(tot(w))];
+  });
+  var a7 = G.actions_last_7d;
+  var termRows = S.top.map(function (t) { return [esc(t.term)].concat(t.values.map(function (v) { return fmt(v); })); });
+  var novRows = S.nov.map(function (t) { return [esc(t.term), fmt(t.impressions), signedTag(t.change)]; });
+  var own = S.top[0], f = vw[0], l = vw[vw.length - 1];
+  var fileRows = [['Hours', esc(pf.hours) + ' (' + esc(pf.weekend) + ')'], ['Special hours', esc(pf.specialHours)],
+    ['Categories', esc(pf.categories.join(' · '))], ['Attributes set', esc(pf.attributesSet.join(' · '))],
+    ['Linked profiles', esc(pf.links.join(' · '))], ['Payment types', esc(pf.payments.join(' · '))], ['Languages', esc(pf.languages.join(' · '))],
+    ['Year founded', String(pf.founded)], ['Certifications', esc(pf.certifications)], ['Professional associations', esc(pf.associations)]];
+  var wd = G.calls_by_weekday_last_quarter, wkend = wd.Sat + wd.Sun, wdTotal = 0;
+  Object.keys(wd).forEach(function (d) { wdTotal += wd[d]; });
+
+  return '<section>' +
+      '<div class="eyebrow">BizIQ · Google Business Profile</div>' +
+      '<h2 style="font-size:26px;margin:6px 0 0">Google profile in detail</h2>' +
+      '<p class="lead">How people find and use our Google Business Profile: where they see it, what they searched for, and what the profile says about us. ' +
+        'Captured <b>Dec 10, 2026</b>; Google had not yet reported the days after Dec 6.</p>' +
+      kpis([
+        { lab: 'Profile views, last 30 days', num: fmt(G.customer_views), note: G.trend_vs_prior_30d_pct + '% higher than the 30 days before' },
+        { lab: 'Seen on a phone', num: share(V.mobile_search + V.mobile_maps, total), note: fmt(V.mobile_search + V.mobile_maps) + ' of ' + fmt(total) + ' views' },
+        { lab: 'Seen in Search', num: share(V.mobile_search + V.desktop_search, total), note: 'the rest were in Google Maps' },
+        { lab: 'Searches for "' + esc(own.term) + '"', num: fmt(own.values[6]), note: 'in Nov · ' + fmt(own.values[0]) + ' in May' }
+      ], 4) +
+    '</section>' +
+
+    '<section>' + sechead('Where people see the profile', COLOR, 'source: BizIQ portal, Insight Summary', day(f.week) + ' – Dec 6, 2026') +
+      '<div class="grid2">' +
+        card('Profile views each week', trend(weekPts, COLOR, W), 'Search and Maps together, full Monday–Sunday weeks. ' + fmt(tot(f)) + ' in the first week shown, ' + fmt(tot(l)) + ' in the last.') +
+        card('Last 30 days by place and device', hbar(splitPts, { W: W, color: COLOR }), 'As shown on the portal home page on Dec 10.') +
+      '</div>' +
+      card('Views week by week', table(['Week of', 'Search mobile', 'Search desktop', 'Maps mobile', 'Maps desktop', 'Total'], weekRows, { phone: 'scroll' })) +
+    '</section>' +
+
+    '<section>' + sechead('What people searched for', COLOR, 'source: BizIQ portal, Insight Keywords', 'May – Nov 2026') +
+      card('Top 10 search terms that showed our profile, by month', table(['Search term', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'], termRows, { phone: 'scroll' }),
+        'Times the profile was shown for each term. Searches for our own name make up most of the list; some terms are other providers\' names, where Google showed our profile as well.') +
+      card('November search terms and change from October', table(['Search term', 'Times shown', 'Change'], novRows),
+        'The ' + S.nov.length + ' terms above 15 impressions. The portal lists about 80 more at "15 or less", among them detox, rehab, IOP and sober-living searches for Phoenix.') +
+    '</section>' +
+
+    '<section>' + sechead('What people did', COLOR, 'source: BizIQ portal, GBP Actions', 'most recent 7 days in the portal on Dec 10') +
+      kpis([
+        { lab: 'Website visits', num: fmt(a7.website), note: 'last 7 days' },
+        { lab: 'Calls', num: fmt(a7.calls), note: 'last 7 days' },
+        { lab: 'Direction requests', num: fmt(a7.directions), note: 'last 7 days' }
+      ], 3) +
+      '<p class="sub" style="margin:8px 0 0">The last three of those seven days show zero because Google had not reported them yet. Month-by-month and week-by-week figures are on the since-launch view.</p>' +
+    '</section>' +
+
+    '<section>' + sechead('What the profile says about us', COLOR, 'source: BizIQ portal, GBP Details and Location Profile', 'as of Dec 10, 2026') +
+      card('Details BizIQ has on file', table(['Field', 'On the profile'], fileRows),
+        'Worth checking: no weekend hours are listed, yet ' + fmt(wkend) + ' of ' + fmt(wdTotal) + ' calls last quarter came on a Saturday or Sunday; and every attribute except one shows "Not Selected".') +
+      card('Services listed (' + pf.services.length + ')', '<p class="sub" style="margin:0;line-height:1.7">' + esc(pf.services.join(' · ')) + '</p>',
+        'Changes go through BizIQ: the portal says to contact the account rep or submit a work request.') +
+    '</section>' + back();
+}
+function socialPage() {
+  var W = chartW(true), S = P.social, D = S.daily;
+  function c(v) { return { chg: (v > 0 ? '+' : '') + v + '%', dir: v > 0 ? 'up' : (v < 0 ? 'down' : '') }; }
+  function tile(lab, num, p, note) { var x = c(p); return { lab: lab, num: fmt(num), chg: x.chg, dir: x.dir, note: note || 'vs prior 30 days' }; }
+  var peak = D[0]; D.forEach(function (d) { if (d.impressions > peak.impressions) { peak = d; } });
+  /* daily values summed into 7-day blocks ending on the last day, so the newest block is complete */
+  var blocks = [], rem = D.length % 7;
+  for (var i = rem; i < D.length; i += 7) {
+    var b = { label: day(D[i].date), impressions: 0, likes: 0 };
+    for (var j = i; j < i + 7; j++) { b.impressions += D[j].impressions; b.likes += D[j].likes; }
+    blocks.push(b);
+  }
+  var impPts = D.map(function (d) { return { label: day(d.date), value: d.impressions }; });
+  var likePts = blocks.map(function (b) { return { label: b.label, value: b.likes }; });
+  var pub = S.published.map(function (p) { return [dated(p[0]), esc(p[1])]; });
+  var sch = S.scheduled.map(function (p) { return [dated(p[0]), esc(p[1])]; });
+
+  return '<section>' +
+      '<div class="eyebrow">BizIQ · social media</div>' +
+      '<h2 style="font-size:26px;margin:6px 0 0">Facebook, as BizIQ reports it</h2>' +
+      '<p class="lead">BizIQ\'s portal tracks one social account, our Facebook page. These are its figures for <b>' + esc(S.range) +
+        '</b>, compared with ' + esc(S.prior) + '. The Report page carries our own Facebook numbers; the two are measured separately and need not match.</p>' +
+      kpis([
+        tile('Impressions', S.impressions, S.impressions_change_pct),
+        tile('Likes', S.likes, S.likes_change_pct),
+        tile('Posts', S.posts, S.posts_change_pct),
+        tile('Shares', S.shares, S.shares_change_pct),
+        tile('Comments', S.comments, S.comments_change_pct),
+        tile('New followers', S.followers, S.followers_change_pct)
+      ], 3) +
+    '</section>' +
+
+    '<section>' + sechead('Day by day', COLOR, 'source: BizIQ portal, Social Media performance', esc(S.range)) +
+      '<div class="grid2">' +
+        card('Impressions each day', trend(impPts, COLOR, W), 'The best day was ' + day(peak.date) + ' with ' + fmt(peak.impressions) + ' impressions and ' + fmt(peak.likes) + ' likes. Reach over the 30 days: ' + fmt(S.reach) + '.') +
+        card('Likes in each 7 days', vbar(likePts, COLOR, W), 'Daily likes added into 7-day blocks; each label is the first day of its block.') +
+      '</div>' +
+    '</section>' +
+
+    '<section>' + sechead('Posts', COLOR, 'source: BizIQ portal, Social Media posts', 'as of Dec 10, 2026') +
+      '<div class="grid2">' +
+        card('Recently published on Facebook', table(['Date', 'Topic'], pub, { title: 1 }), 'The posts shown on the portal\'s Posts tab. Topics are summarized here, not quoted.') +
+        card('Scheduled next', table(['Date', 'Topic'], sch, { title: 1 }), 'The portal lists these as Google Business Profile posts.') +
+      '</div>' +
+    '</section>' + back();
+}
 var EXTRA = [
   { id: 'rankings', label: 'Keyword rankings', fn: rankingsPage },
   { id: 'listings', label: 'Directory listings', fn: listingsPage },
   { id: 'website', label: 'Website traffic', fn: websitePage },
-  { id: 'reviews', label: 'Google reviews', fn: reviewsPage }
+  { id: 'reviews', label: 'Google reviews', fn: reviewsPage },
+  { id: 'profile', label: 'Google profile in detail', fn: profilePage },
+  { id: 'social', label: 'Facebook (BizIQ figures)', fn: socialPage },
+  { id: 'work', label: 'Work delivered', fn: workPage }
 ];
 
 function render(view) {

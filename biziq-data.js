@@ -2386,5 +2386,1049 @@ var BIZIQ_PORTAL = {
   "2026-09": 2435,
   "2026-10": 2265,
   "2026-11": 1909
- }
+ },
+ "searchTerms": {
+  "months": [
+   "2026-05",
+   "2026-06",
+   "2026-07",
+   "2026-08",
+   "2026-09",
+   "2026-10",
+   "2026-11"
+  ],
+  "top": [
+   {
+    "term": "sanctuary",
+    "values": [
+     231,
+     193,
+     392,
+     756,
+     820,
+     855,
+     842
+    ]
+   },
+   {
+    "term": "the sanctuary",
+    "values": [
+     101,
+     79,
+     92,
+     71,
+     62,
+     89,
+     90
+    ]
+   },
+   {
+    "term": "sanctuary treatment center",
+    "values": [
+     71,
+     84,
+     65,
+     88,
+     86,
+     95,
+     88
+    ]
+   },
+   {
+    "term": "purpose healing center",
+    "values": [
+     0,
+     0,
+     0,
+     15,
+     78,
+     207,
+     155
+    ]
+   },
+   {
+    "term": "sanctuary recovery centers, north cave creek road, phoenix, az",
+    "values": [
+     42,
+     33,
+     42,
+     58,
+     58,
+     57,
+     44
+    ]
+   },
+   {
+    "term": "sanctuary recovery center phoenix",
+    "values": [
+     48,
+     69,
+     47,
+     39,
+     60,
+     37,
+     22
+    ]
+   },
+   {
+    "term": "axiom care",
+    "values": [
+     0,
+     0,
+     0,
+     15,
+     49,
+     92,
+     72
+    ]
+   },
+   {
+    "term": "detox centers near me",
+    "values": [
+     33,
+     37,
+     21,
+     20,
+     35,
+     31,
+     22
+    ]
+   },
+   {
+    "term": "intensive treatment systems",
+    "values": [
+     38,
+     44,
+     38,
+     43,
+     29,
+     0,
+     0
+    ]
+   },
+   {
+    "term": "sober living phoenix",
+    "values": [
+     39,
+     28,
+     24,
+     18,
+     21,
+     27,
+     26
+    ]
+   }
+  ],
+  "nov": [
+   {
+    "term": "sanctuary",
+    "impressions": 842,
+    "change": "-13"
+   },
+   {
+    "term": "purpose healing center",
+    "impressions": 155,
+    "change": "-52"
+   },
+   {
+    "term": "the sanctuary",
+    "impressions": 90,
+    "change": "+1"
+   },
+   {
+    "term": "sanctuary treatment center",
+    "impressions": 88,
+    "change": "-7"
+   },
+   {
+    "term": "axiom care",
+    "impressions": 72,
+    "change": "-20"
+   },
+   {
+    "term": "pinnacle peak recovery",
+    "impressions": 55,
+    "change": "-21"
+   },
+   {
+    "term": "sanctuary recovery centers, north cave creek road, phoenix, az",
+    "impressions": 44,
+    "change": "-13"
+   },
+   {
+    "term": "axiom",
+    "impressions": 42,
+    "change": "-2"
+   },
+   {
+    "term": "purpose healing",
+    "impressions": 34,
+    "change": "-2"
+   },
+   {
+    "term": "sober living that accepts ahcccs",
+    "impressions": 33,
+    "change": "+5"
+   },
+   {
+    "term": "santuary",
+    "impressions": 29,
+    "change": "-4"
+   },
+   {
+    "term": "sober living phoenix",
+    "impressions": 26,
+    "change": "-1"
+   },
+   {
+    "term": "detox centers near me",
+    "impressions": 22,
+    "change": "-9"
+   },
+   {
+    "term": "sanctuary recovery center phoenix",
+    "impressions": 22,
+    "change": "-15"
+   },
+   {
+    "term": "sancuary",
+    "impressions": 22,
+    "change": "+3"
+   },
+   {
+    "term": "cornerstone healing center",
+    "impressions": 21,
+    "change": "+6"
+   },
+   {
+    "term": "iop with supportive housing",
+    "impressions": 18,
+    "change": "-4"
+   },
+   {
+    "term": "rehab phoenix",
+    "impressions": 18,
+    "change": "-5"
+   },
+   {
+    "term": "rehabs in phoenix",
+    "impressions": 17,
+    "change": "New"
+   },
+   {
+    "term": "sanctuary phoenix",
+    "impressions": 17,
+    "change": "New"
+   },
+   {
+    "term": "sanctuary rehab",
+    "impressions": 17,
+    "change": "New"
+   }
+  ]
+ },
+ "newKeywords": {
+  "google": [
+   {
+    "date": "Sep 16",
+    "value": 14
+   },
+   {
+    "date": "Sep 23",
+    "value": 7
+   },
+   {
+    "date": "Oct 1",
+    "value": 6
+   },
+   {
+    "date": "Oct 7",
+    "value": 22
+   },
+   {
+    "date": "Oct 8",
+    "value": 0
+   },
+   {
+    "date": "Oct 14",
+    "value": 11
+   },
+   {
+    "date": "Oct 21",
+    "value": 9
+   },
+   {
+    "date": "Oct 28",
+    "value": 17
+   },
+   {
+    "date": "Nov 4",
+    "value": 31
+   },
+   {
+    "date": "Nov 8",
+    "value": 2
+   },
+   {
+    "date": "Nov 11",
+    "value": 8
+   },
+   {
+    "date": "Nov 18",
+    "value": 11
+   },
+   {
+    "date": "Nov 25",
+    "value": 30
+   },
+   {
+    "date": "Dec 2",
+    "value": 23
+   },
+   {
+    "date": "Dec 8",
+    "value": 2
+   },
+   {
+    "date": "Dec 9",
+    "value": 15
+   }
+  ],
+  "maps": [
+   {
+    "date": "Sep 16",
+    "value": 6
+   },
+   {
+    "date": "Sep 23",
+    "value": 10
+   },
+   {
+    "date": "Oct 1",
+    "value": 15
+   },
+   {
+    "date": "Oct 7",
+    "value": 2
+   },
+   {
+    "date": "Oct 8",
+    "value": 6
+   },
+   {
+    "date": "Oct 14",
+    "value": 7
+   },
+   {
+    "date": "Oct 21",
+    "value": 3
+   },
+   {
+    "date": "Oct 28",
+    "value": 1
+   },
+   {
+    "date": "Nov 4",
+    "value": 4
+   },
+   {
+    "date": "Nov 8",
+    "value": 11
+   },
+   {
+    "date": "Nov 11",
+    "value": 0
+   },
+   {
+    "date": "Nov 18",
+    "value": 1
+   },
+   {
+    "date": "Nov 25",
+    "value": 0
+   },
+   {
+    "date": "Dec 2",
+    "value": 1
+   },
+   {
+    "date": "Dec 8",
+    "value": 2
+   },
+   {
+    "date": "Dec 9",
+    "value": 0
+   }
+  ]
+ },
+ "keywordsImproved": [
+  {
+   "date": "Nov 11",
+   "google": 12,
+   "maps": 0
+  },
+  {
+   "date": "Nov 18",
+   "google": 14,
+   "maps": 5
+  },
+  {
+   "date": "Nov 25",
+   "google": 32,
+   "maps": 4
+  },
+  {
+   "date": "Dec 2",
+   "google": 32,
+   "maps": 10
+  },
+  {
+   "date": "Dec 8",
+   "google": 2,
+   "maps": 10
+  },
+  {
+   "date": "Dec 9",
+   "google": 30,
+   "maps": 6
+  }
+ ],
+ "social": {
+  "impressions": 17153,
+  "impressions_change_pct": 48.5,
+  "shares": 54,
+  "shares_change_pct": -45.5,
+  "followers": 41,
+  "followers_change_pct": 24.2,
+  "posts": 16,
+  "posts_change_pct": 14.3,
+  "likes": 360,
+  "likes_change_pct": 113.0,
+  "comments": 8,
+  "comments_change_pct": 300.0,
+  "reach": 7129,
+  "range": "Nov 10 \u2013 Dec 10, 2026",
+  "prior": "Oct 11 \u2013 Nov 9, 2026",
+  "daily": [
+   {
+    "date": "2026-11-10",
+    "likes": 5,
+    "shares": 0,
+    "comments": 0,
+    "posts": 0,
+    "impressions": 315,
+    "followers": 0,
+    "reach": 134
+   },
+   {
+    "date": "2026-11-11",
+    "likes": 1,
+    "shares": 0,
+    "comments": 0,
+    "posts": 1,
+    "impressions": 208,
+    "followers": 0,
+    "reach": 64
+   },
+   {
+    "date": "2026-11-12",
+    "likes": 5,
+    "shares": 0,
+    "comments": 0,
+    "posts": 0,
+    "impressions": 368,
+    "followers": 4,
+    "reach": 76
+   },
+   {
+    "date": "2026-11-13",
+    "likes": 1,
+    "shares": 0,
+    "comments": 0,
+    "posts": 1,
+    "impressions": 156,
+    "followers": 1,
+    "reach": 72
+   },
+   {
+    "date": "2026-11-14",
+    "likes": 22,
+    "shares": 0,
+    "comments": 0,
+    "posts": 0,
+    "impressions": 699,
+    "followers": 3,
+    "reach": 300
+   },
+   {
+    "date": "2026-11-15",
+    "likes": 54,
+    "shares": 4,
+    "comments": 2,
+    "posts": 2,
+    "impressions": 2027,
+    "followers": 3,
+    "reach": 878
+   },
+   {
+    "date": "2026-11-16",
+    "likes": 18,
+    "shares": 2,
+    "comments": 0,
+    "posts": 0,
+    "impressions": 1206,
+    "followers": 4,
+    "reach": 642
+   },
+   {
+    "date": "2026-11-17",
+    "likes": 51,
+    "shares": 2,
+    "comments": 0,
+    "posts": 2,
+    "impressions": 1426,
+    "followers": 2,
+    "reach": 674
+   },
+   {
+    "date": "2026-11-18",
+    "likes": 15,
+    "shares": 0,
+    "comments": 1,
+    "posts": 0,
+    "impressions": 873,
+    "followers": 0,
+    "reach": 285
+   },
+   {
+    "date": "2026-11-19",
+    "likes": 10,
+    "shares": 1,
+    "comments": 1,
+    "posts": 1,
+    "impressions": 495,
+    "followers": 5,
+    "reach": 233
+   },
+   {
+    "date": "2026-11-20",
+    "likes": 33,
+    "shares": 2,
+    "comments": 0,
+    "posts": 1,
+    "impressions": 1290,
+    "followers": 2,
+    "reach": 546
+   },
+   {
+    "date": "2026-11-21",
+    "likes": 13,
+    "shares": 1,
+    "comments": 0,
+    "posts": 0,
+    "impressions": 684,
+    "followers": 1,
+    "reach": 273
+   },
+   {
+    "date": "2026-11-22",
+    "likes": 6,
+    "shares": 0,
+    "comments": 1,
+    "posts": 0,
+    "impressions": 352,
+    "followers": 1,
+    "reach": 128
+   },
+   {
+    "date": "2026-11-23",
+    "likes": 27,
+    "shares": 0,
+    "comments": 2,
+    "posts": 1,
+    "impressions": 974,
+    "followers": 1,
+    "reach": 371
+   },
+   {
+    "date": "2026-11-24",
+    "likes": 4,
+    "shares": 0,
+    "comments": 0,
+    "posts": 1,
+    "impressions": 444,
+    "followers": 2,
+    "reach": 251
+   },
+   {
+    "date": "2026-11-25",
+    "likes": 2,
+    "shares": 0,
+    "comments": 1,
+    "posts": 0,
+    "impressions": 197,
+    "followers": 1,
+    "reach": 94
+   },
+   {
+    "date": "2026-11-26",
+    "likes": 3,
+    "shares": 0,
+    "comments": 0,
+    "posts": 0,
+    "impressions": 157,
+    "followers": 1,
+    "reach": 69
+   },
+   {
+    "date": "2026-11-27",
+    "likes": 0,
+    "shares": 0,
+    "comments": 0,
+    "posts": 1,
+    "impressions": 112,
+    "followers": 0,
+    "reach": 47
+   },
+   {
+    "date": "2026-11-28",
+    "likes": 30,
+    "shares": 1,
+    "comments": 0,
+    "posts": 1,
+    "impressions": 810,
+    "followers": 1,
+    "reach": 305
+   },
+   {
+    "date": "2026-11-29",
+    "likes": 9,
+    "shares": 0,
+    "comments": 0,
+    "posts": 0,
+    "impressions": 574,
+    "followers": 4,
+    "reach": 322
+   },
+   {
+    "date": "2026-11-30",
+    "likes": 1,
+    "shares": 0,
+    "comments": 0,
+    "posts": 0,
+    "impressions": 200,
+    "followers": 1,
+    "reach": 101
+   },
+   {
+    "date": "2026-12-01",
+    "likes": 7,
+    "shares": 0,
+    "comments": 0,
+    "posts": 1,
+    "impressions": 236,
+    "followers": 1,
+    "reach": 80
+   },
+   {
+    "date": "2026-12-02",
+    "likes": 9,
+    "shares": 13,
+    "comments": 0,
+    "posts": 0,
+    "impressions": 380,
+    "followers": 0,
+    "reach": 171
+   },
+   {
+    "date": "2026-12-03",
+    "likes": 2,
+    "shares": 0,
+    "comments": 0,
+    "posts": 1,
+    "impressions": 203,
+    "followers": 0,
+    "reach": 109
+   },
+   {
+    "date": "2026-12-04",
+    "likes": 0,
+    "shares": 0,
+    "comments": 0,
+    "posts": 0,
+    "impressions": 130,
+    "followers": 0,
+    "reach": 56
+   },
+   {
+    "date": "2026-12-05",
+    "likes": 5,
+    "shares": 10,
+    "comments": 0,
+    "posts": 1,
+    "impressions": 431,
+    "followers": 0,
+    "reach": 141
+   },
+   {
+    "date": "2026-12-06",
+    "likes": 13,
+    "shares": 6,
+    "comments": 0,
+    "posts": 0,
+    "impressions": 734,
+    "followers": 1,
+    "reach": 247
+   },
+   {
+    "date": "2026-12-07",
+    "likes": 6,
+    "shares": 1,
+    "comments": 0,
+    "posts": 0,
+    "impressions": 538,
+    "followers": 0,
+    "reach": 170
+   },
+   {
+    "date": "2026-12-08",
+    "likes": 5,
+    "shares": 1,
+    "comments": 0,
+    "posts": 1,
+    "impressions": 496,
+    "followers": 1,
+    "reach": 174
+   },
+   {
+    "date": "2026-12-09",
+    "likes": 3,
+    "shares": 10,
+    "comments": 0,
+    "posts": 0,
+    "impressions": 438,
+    "followers": 1,
+    "reach": 116
+   }
+  ],
+  "published": [
+   [
+    "2026-12-08",
+    "Co-occurring care"
+   ],
+   [
+    "2026-12-02",
+    "Holidays and mental health (NAMI statistic)"
+   ],
+   [
+    "2026-11-26",
+    "Thanksgiving"
+   ],
+   [
+    "2026-11-23",
+    "Personalized treatment: counseling, EMDR, group, yoga and meditation"
+   ],
+   [
+    "2026-11-17",
+    "Gender-responsive care, ASU partnership, C.O.R.E. Team"
+   ],
+   [
+    "2026-11-12",
+    "Levels of care explained: Residential, PHP, IOP, Sober Living"
+   ],
+   [
+    "2026-11-11",
+    "Veterans Day"
+   ]
+  ],
+  "scheduled": [
+   [
+    "2026-12-16",
+    "Teens and winter break"
+   ],
+   [
+    "2026-12-25",
+    "Christmas message with the 988 line"
+   ],
+   [
+    "2026-12-28",
+    "Starting in January: \"Day One Doesn't Need a Calendar\""
+   ]
+  ]
+ },
+ "tasks": [
+  {
+   "date": "2026-05-26",
+   "task": "Onboarding Interview Call",
+   "phase": "Interview"
+  },
+  {
+   "date": "2026-05-26",
+   "task": "Add Domain to Local SEO Tab & Dashboard",
+   "phase": "Interview"
+  },
+  {
+   "date": "2026-05-26",
+   "task": "Complete Intake Form",
+   "phase": "Interview"
+  },
+  {
+   "date": "2026-05-26",
+   "task": "Schedule Internal Campaign Huddle",
+   "phase": "Interview"
+  },
+  {
+   "date": "2026-05-26",
+   "task": "Onboarding Interview Prep",
+   "phase": "Interview"
+  },
+  {
+   "date": "2026-05-26",
+   "task": "Onboarding Interview Call",
+   "phase": "Interview"
+  },
+  {
+   "date": "2026-05-28",
+   "task": "Create Strategy Spreadsheet",
+   "phase": "Development"
+  },
+  {
+   "date": "2026-06-09",
+   "task": "GMB Review",
+   "phase": "Interview"
+  },
+  {
+   "date": "2026-06-09",
+   "task": "Add/Share Google Analytics",
+   "phase": "Interview"
+  },
+  {
+   "date": "2026-06-09",
+   "task": "Add WP Blog to Legacy Site",
+   "phase": "Development"
+  },
+  {
+   "date": "2026-06-09",
+   "task": "Add Local Listing Links",
+   "phase": "Development"
+  },
+  {
+   "date": "2026-06-09",
+   "task": "Marketing Portal Overview",
+   "phase": "Launch"
+  },
+  {
+   "date": "2026-06-09",
+   "task": "Obtain Site Logins",
+   "phase": "Interview"
+  },
+  {
+   "date": "2026-06-15",
+   "task": "Content Evaluation",
+   "phase": "Interview"
+  },
+  {
+   "date": "2026-06-17",
+   "task": "Create Local SEO Strategy",
+   "phase": "Development"
+  },
+  {
+   "date": "2026-06-17",
+   "task": "Order 2 Initial Blog Posts",
+   "phase": "Interview"
+  },
+  {
+   "date": "2026-06-17",
+   "task": "Setup Ranking & Citation Report",
+   "phase": "Development"
+  },
+  {
+   "date": "2026-06-18",
+   "task": "Order Initial Content",
+   "phase": "Development"
+  },
+  {
+   "date": "2026-06-18",
+   "task": "Onboarding Interview Call",
+   "phase": "Interview"
+  },
+  {
+   "date": "2026-06-19",
+   "task": "Complete Local SEO Optimizations",
+   "phase": "Development"
+  },
+  {
+   "date": "2026-06-22",
+   "task": "Client/Market Research",
+   "phase": "Development"
+  },
+  {
+   "date": "2026-06-23",
+   "task": "Build Campaign",
+   "phase": "Interview"
+  },
+  {
+   "date": "2026-06-24",
+   "task": "Complete Intake QA",
+   "phase": "Interview"
+  },
+  {
+   "date": "2026-06-25",
+   "task": "Create Facebook Post",
+   "phase": "Development"
+  },
+  {
+   "date": "2026-06-25",
+   "task": "Add AM to Google Listing",
+   "phase": "Launch"
+  },
+  {
+   "date": "2026-06-25",
+   "task": "Setup Google Listing",
+   "phase": "Interview"
+  },
+  {
+   "date": "2026-06-25",
+   "task": "Manager QA - Content Order",
+   "phase": "Interview"
+  },
+  {
+   "date": "2026-06-26",
+   "task": "Write Content",
+   "phase": "Development"
+  },
+  {
+   "date": "2026-06-26",
+   "task": "Optimize Google Business Profile",
+   "phase": "Interview"
+  },
+  {
+   "date": "2026-06-29",
+   "task": "SEO Check-In",
+   "phase": "Launch"
+  },
+  {
+   "date": "2026-06-29",
+   "task": "Citation Fulfillment",
+   "phase": "Development"
+  },
+  {
+   "date": "2026-06-30",
+   "task": "Add Website to Google Listing (GA)",
+   "phase": "Launch"
+  },
+  {
+   "date": "2026-06-30",
+   "task": "Launch Call Website Review",
+   "phase": "Launch"
+  },
+  {
+   "date": "2026-06-30",
+   "task": "Check Yext Status (GA)",
+   "phase": "Launch"
+  },
+  {
+   "date": "2026-07-01",
+   "task": "Review Content and Receive Approval",
+   "phase": "Launch"
+  },
+  {
+   "date": "2026-07-09",
+   "task": "Add Images to Content Pages",
+   "phase": "Development"
+  },
+  {
+   "date": "2026-07-13",
+   "task": "QA Posted Content",
+   "phase": "Development"
+  },
+  {
+   "date": "2026-07-14",
+   "task": "Campaign Launch, Social Media Feedback, and Marketing Portal Overview",
+   "phase": "Launch"
+  },
+  {
+   "date": "2026-07-14",
+   "task": "Website Work Review",
+   "phase": "Development"
+  },
+  {
+   "date": "2026-07-16",
+   "task": "Publish Approved Pages",
+   "phase": "Development"
+  },
+  {
+   "date": "2026-07-23",
+   "task": "Optimize New Pages",
+   "phase": "Interview"
+  }
+ ],
+ "staffCount": 13,
+ "profile": {
+  "hours": "Monday \u2013 Friday, 8:00am \u2013 6:00pm",
+  "weekend": "Saturday and Sunday not listed",
+  "categories": [
+   "Mental health service (primary)",
+   "Addiction treatment center"
+  ],
+  "attributesSet": [
+   "Wheelchair accessible entrance: Yes"
+  ],
+  "attributesNote": "Every other attribute shows \"Not Selected\"",
+  "links": [
+   "Facebook",
+   "Instagram",
+   "YouTube"
+  ],
+  "services": [
+   "Residential Care",
+   "Intensive Outpatient",
+   "Womens Residential Program",
+   "Reentry Program",
+   "Adolescent Program",
+   "Partial Hospitalization Program",
+   "Mental Health Care",
+   "Individual Counseling",
+   "Group Therapy",
+   "Family Solution Focus Brief Therapy",
+   "Cognitive Behavioral Therapy",
+   "Dialectical Behavior Therapy",
+   "Motivational Interviewing and Trauma Informed Counseling",
+   "Equine Therapy",
+   "EMDR",
+   "Accelerated Resolution Therapy",
+   "Sand Tray therapy",
+   "Restorative yoga",
+   "Nature excursions",
+   "Gong therapy",
+   "Transitional living homes",
+   "Medication management"
+  ],
+  "payments": [
+   "American Express",
+   "Cash",
+   "MasterCard",
+   "Discover",
+   "Visa"
+  ],
+  "languages": [
+   "English"
+  ],
+  "founded": 2023,
+  "certifications": "LegitScript certified",
+  "associations": "Joint Commission",
+  "specialHours": "None set"
+ },
+ "notActive": [
+  "BizIQ ChatBot (0 visitors)",
+  "Call tracking",
+  "Website leads",
+  "ReviewIQ",
+  "ReachIQ",
+  "Google Ads",
+  "Organic SEO",
+  "Social Ads",
+  "Domain Email",
+  "WordPress review system"
+ ]
 };
