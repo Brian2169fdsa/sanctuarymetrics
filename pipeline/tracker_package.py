@@ -66,6 +66,11 @@ for l in lr:
     if c[0] in links: notes.append('See also: ' + links[c[0]])
     lead.append({'title': c[0] + ' · ' + req, 'owner': c[2], 'status': STAT[m.group(1)], 'group': group, 'notes': '\n'.join(notes), 'update': c[4]})
 fam = json.load(open(D + '/holiday_families.json'))
+# phone numbers and emails are left out of the import: the page never stores or shows them
+def no_contact(o):
+    if isinstance(o, dict): return {k: no_contact(v) for k, v in o.items() if k not in ('phone', 'email')}
+    return [no_contact(x) for x in o] if isinstance(o, list) else o
+fam = no_contact(fam)
 don = [dict(date=r['date'], campaign=r['campaign'], donor=r['donor'], amount=float(r['amount_usd']), method=r['method']) for r in csv.DictReader(open(D + '/holiday_donations.csv'))]
 hm = open(D + '/Holiday_Family_Giving_Dashboard_Section.md').read()
 CAMPAIGN = 'Merry Christmas Select A Family'

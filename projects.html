@@ -767,7 +767,7 @@ function holidayHtml() {
     return '<details class="hfam"><summary><span class="hid">' + esc(f.family_id || '') + '</span> <b>' + esc(f.parent_guardian || '') + '</b> · ' +
         (f.children || []).length + ' children <span class="tag ' + (st === 'Selected' || st === 'Delivered' ? 'hi' : 'eq') + '">' + esc(st) + '</span>' +
         (f.other_submission ? ' <span class="tag lo">Needs confirmation</span>' : '') + '</summary>' +
-      '<div class="hbody"><p class="sub">Submitted ' + esc(f.submitted || '—') + ' · Phone ' + esc(f.phone || '—') + ' · Email ' + esc(f.email || '—') + '</p>' +
+      '<div class="hbody"><p class="sub">Submitted ' + esc(f.submitted || '—') + '</p>' +
       '<div class="tw"><table><thead><tr><th>Child</th><th>Age</th><th>Gender</th><th>Clothing sizes</th><th>Toy interests</th></tr></thead><tbody>' + kidsRows + '</tbody></table></div>' +
       '<p><b>Household needs:</b> ' + esc(f.household_needs || '—') + '</p>' +
       (f.notes ? '<p><b>Notes:</b> ' + esc(f.notes) + '</p>' : '') +
@@ -777,7 +777,7 @@ function holidayHtml() {
   return '<div class="pholiday" id="holiday">' +
     '<div class="eyebrow">Holiday giving · private: signed-in Reports access only</div>' +
     '<h2 style="font-size:22px;margin:6px 0 0">' + esc(H.title) + '</h2>' +
-    '<p class="sub" style="margin:4px 0 0">As of ' + esc(longDate(H.asOf)) + '. This section holds children\'s details and family contact information. Don\'t share the screen or forward it.</p>' +
+    '<p class="sub" style="margin:4px 0 0">As of ' + esc(longDate(H.asOf)) + '. This section holds family names and children\'s ages, sizes and wishes; phone numbers and emails are left out. Don\'t share the screen or forward it.</p>' +
     '<div class="hbar" role="img" aria-label="' + pctDone + '% of goal"><i style="width:' + pctDone + '%"></i></div>' +
     '<div class="kpis">' +
       kpiBox('Raised for the campaign', money(raised), 'of ' + money(H.goal) + ' goal (' + pctDone + '%) · ' + money(Math.max(0, H.goal - raised)) + ' to go') +
