@@ -245,6 +245,9 @@ async function handler(req, res) {
           try { if (await addStarters(me, b)) { added = true; } } catch (e) { /* the list still loads */ }
         }
         if (added) { rows = await supabase('GET', q); }
+        /* one-time tracker updates (lib/tracker-batch.js); if one fails the list still loads and it runs again next time */
+        try { if (await require('../lib/tracker-batch').applyBatches(rows, me)) { rows = await supabase('GET', q); } }
+        catch (e) { console.error('tracker batch:', e.message); }
       }
       /* marker rows and the private tracker rows (lib/tracker.js) never go to the page */
       rows = rows.filter(function (r) { return STARTER_KEYS.indexOf(r.seed_key) < 0 && String(r.seed_key || '').indexOf('__') !== 0; });
