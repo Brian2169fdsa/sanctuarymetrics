@@ -71,7 +71,7 @@ module.exports = async function handler(req, res) {
           email = String(email || '').toLowerCase();
           if (!email || seen[email] || email === real.email) { return; }
           seen[email] = 1;
-          const u = { email: email, role: 'member', access_reports: true, access_costs: false };
+          const u = { email: email, role: 'member', access_reports: false, access_costs: false, hidden_pages: A.DEFAULT_HIDDEN };
           people.push({ email: email, name: name || email, sees: seesLabel(u) + ' · no account yet' });
         };
         try {

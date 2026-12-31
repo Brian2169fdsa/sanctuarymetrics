@@ -30,7 +30,9 @@
    enforced by middleware.js). ?denied=page.html says why they were sent
    here instead.                                                         */
 var DENIED = { 'index.html': 'the performance report', 'compare.html': 'Compare', 'twoweeks.html': 'Two weeks at a glance', 'biziq.html': 'the BizIQ reports',
-               'sanctuaryci.html': 'the sanctuaryci.org metrics', 'fundraising.html': 'SCI Fundraising', 'costs.html': 'cost cutting' };
+               'sanctuaryci.html': 'the sanctuaryci.org metrics', 'fundraising.html': 'SCI Fundraising', 'costs.html': 'cost cutting',
+               'projects.html': 'Projects', 'salesforce.html': 'Salesforce', 'offboarding.html': 'Offboarding', 'pal-email.html': 'PAL Email Send',
+               'cpao-admin.html': 'HEAplus (CP-AO)', 'social.html': 'Social media', 'print.html': 'the print shop', 'photos.html': 'Photos', 'website.html': 'Website edits' };
 function tile(href, icon, title, text, badge) {
   return '<a class="hm" href="' + href + '"><span class="hm-ic" aria-hidden="true">' + icon + '</span>' +
     '<div><b>' + esc(title) + '</b><span>' + esc(text) + '</span>' + (badge ? '<em>' + esc(badge) + '</em>' : '') + '</div></a>';

@@ -27,7 +27,7 @@ async function project(ref) {
 }
 /* who can open a project: admins and Reports people see every one; staff
    only the requests they filed themselves */
-function canSee(u, p) { return A.access(u).reports || (!!p && p.created_by === u.id); }
+function canSee(u, p) { return A.canReport(u, 'projects') || (!!p && p.created_by === u.id); }
 /* everyone with an account who can open this project */
 async function audience(p) {
   const users = await supabase('GET', '?disabled=is.false&select=' + (await A.userCols()), null, null, 'app_users');

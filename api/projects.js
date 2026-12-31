@@ -72,7 +72,7 @@
    ========================================================================== */
 
 const { sendJSON, readBody, supabase, projectWrite, addedBy } = require('../lib/db');
-const { authorize, access } = require('../lib/auth');
+const { authorize, access, canReport } = require('../lib/auth');
 /* the SCI Fundraising page's shared state rides in this function
    (?store=fundraising, or /api/fundraising-state via vercel.json) because
    the site is at Vercel's 12-function limit — see lib/fundraising.js */
@@ -229,7 +229,7 @@ async function handler(req, res) {
   }
   const me = who.user || null;
   /* staff (signed in, no Reports access) only follow their own requests */
-  const staff = !!me && !access(me).reports;
+  const staff = !!me && !canReport(me, 'projects');
 
   const id = new URL(req.url, 'http://x').searchParams.get('id');
   const now = new Date().toISOString();

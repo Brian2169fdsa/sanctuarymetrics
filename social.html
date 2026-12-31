@@ -247,8 +247,9 @@ function send() {
     if (r === 'open') { return; }
     render();
     var ok = document.getElementById('so-ok');
-    ok.innerHTML = '<b>Thank you!</b> Your photos are with marketing. You\'ll get an alert when the post is live — ' +
-      'and you can follow along under <a href="projects.html">My requests</a>.';
+    ok.innerHTML = '<b>Thank you!</b> Your photos are with marketing. You\'ll get an alert when the post is live' +
+      (SM.me && SM.me.access && (SM.me.access.hidden || []).indexOf('projects') >= 0 ? '.' :
+        ' — and you can follow along under <a href="projects.html">My requests</a>.');
     ok.hidden = false;
     ok.scrollIntoView({ block: 'center' });
   }, function (e) {

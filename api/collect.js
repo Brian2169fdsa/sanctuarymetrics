@@ -128,7 +128,7 @@ async function stats(req, res) {
   let me = null;
   try { me = await A.currentUser(req); } catch (e) { /* accounts not set up */ }
   if (!me) { return sendJSON(res, 401, { error: 'signin', message: 'Sign in to see the site numbers.' }); }
-  if (!A.access(me).reports) { return sendJSON(res, 403, { error: 'access', message: 'The reports are open to people with Reports access.' }); }
+  if (!A.canReport(me, 'sanctuaryci')) { return sendJSON(res, 403, { error: 'access', message: 'The reports are open to people with Reports access.' }); }
   const q = new URL(req.url, 'http://x').searchParams;
   const site = String(q.get('site') || 'sanctuaryci.org').toLowerCase().replace(/^www\./, '');
   const days = Number(q.get('days')) || 30;

@@ -165,6 +165,20 @@ function projectOptions() {
   var seeds = (typeof L10 !== 'undefined' ? L10.rows : []).map(function (r) { return { ref: 'seed:' + r[0], title: r[0] }; });
   return seeds.concat(PROJECTS).map(function (p) { return '<option value="' + SM.h(p.ref) + '">' + SM.h(p.title) + '</option>'; }).join('');
 }
+/* tabs that can be hidden from one person: the names lib/auth.js HIDEABLE knows */
+var TABS = [['index', 'Report'], ['compare', 'Compare'], ['twoweeks', 'Two weeks at a glance'], ['biziq', 'BizIQ reports'], ['projects', 'Projects'],
+  ['social', 'Social media'], ['print', 'Print orders'], ['photos', 'Photos'], ['website', 'Website edits'], ['salesforce', 'Salesforce'],
+  ['offboarding', 'Offboarding'], ['sanctuaryci', 'sanctuaryci.org Metrics'], ['fundraising', 'SCI Fundraising'], ['pal-email', 'PAL Email Send'],
+  ['cpao-admin', 'HEAplus (CP-AO)']];
+var OPEN_TABS = {};
+function tabPicker(u) {
+  var hid = u.hidden_pages || [];
+  return '<details data-tabs="' + u.id + '"' + (OPEN_TABS[u.id] ? ' open' : '') + ' style="margin-top:6px"><summary style="cursor:pointer;font-size:13px">Tabs' +
+    (hid.length ? ' (' + hid.length + ' hidden)' : '') + '</summary><div class="sub" style="margin:4px 0">Untick a tab to hide it from ' + SM.h(u.name) + '. Report tabs also need Reports ticked.</div>' +
+    TABS.map(function (t) {
+      return '<label class="ac-chk"><input type="checkbox" data-tab="' + t[0] + '" data-id="' + u.id + '"' + (hid.indexOf(t[0]) < 0 ? ' checked' : '') + '> ' + SM.h(t[1]) + '</label>';
+    }).join('') + '</details>';
+}
 function adminSection(me) {
   var others = USERS.filter(function (u) { return u.id !== me.id && !u.disabled; });
   var rows = USERS.map(function (u) {
@@ -177,7 +191,7 @@ function adminSection(me) {
           '<option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>Admin</option></select>') + '</td>' +
       '<td>' + (u.role === 'admin' ? '<span class="sub" style="margin:0">Everything</span>' :
         '<label class="ac-chk"><input type="checkbox" data-acc="access_reports" data-id="' + u.id + '"' + (u.access_reports ? ' checked' : '') + '> Reports</label>' +
-        '<label class="ac-chk"><input type="checkbox" data-acc="access_costs" data-id="' + u.id + '"' + (u.access_costs ? ' checked' : '') + '> Cost management</label>') + '</td>' +
+        '<label class="ac-chk"><input type="checkbox" data-acc="access_costs" data-id="' + u.id + '"' + (u.access_costs ? ' checked' : '') + '> Cost management</label>' + tabPicker(u)) + '</td>' +
       '<td>' + (u.disabled ? 'Turned off' : (u.must_change_password ? 'Temporary password' : 'Active')) + '</td>' +
       '<td style="white-space:nowrap">' + SM.h(when(u.last_login_at)) + '</td>' +
       '<td>' + (self ? '' : '<div class="ac-acts">' +
@@ -317,6 +331,17 @@ function wire() {
     c.addEventListener('change', function () {
       var body = {}; body[c.getAttribute('data-acc')] = c.checked;
       api('PATCH', '/api/auth?people=1&id=' + c.getAttribute('data-id'), body).then(load, function (err) { alert(err.message); load(); });
+    });
+  });
+  document.querySelectorAll('[data-tabs]').forEach(function (d) {
+    d.addEventListener('toggle', function () { OPEN_TABS[d.getAttribute('data-tabs')] = d.open; });
+  });
+  document.querySelectorAll('[data-tab]').forEach(function (c) {
+    c.addEventListener('change', function () {
+      var id = c.getAttribute('data-id');
+      var hide = [].filter.call(document.querySelectorAll('[data-tab][data-id="' + id + '"]'), function (x) { return !x.checked; })
+        .map(function (x) { return x.getAttribute('data-tab'); });
+      api('PATCH', '/api/auth?people=1&id=' + id, { hidden_pages: hide }).then(load, function (err) { alert(err.message); load(); });
     });
   });
   document.querySelectorAll('[data-role]').forEach(function (s) {

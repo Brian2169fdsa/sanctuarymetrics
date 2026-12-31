@@ -45,6 +45,8 @@
   };
   /* hide what this person can't open (middleware.js blocks the pages
      themselves): classes on <html> switch off [data-need] links */
+  var hideCss = document.createElement('style');
+  document.head.appendChild(hideCss);
   function applyAccess() {
     var acc = (SM.me && SM.me.access) || { admin: false, reports: true, costs: false };
     var root = document.documentElement.classList;
@@ -54,6 +56,9 @@
     root.toggle('sm-no-cpao-mail', !acc.cpao_mail);
     /* managers: only Home, HEAplus, Print orders and Social media */
     root.toggle('sm-limited', !!acc.limited_nav);
+    /* tabs an admin has hidden from this person (Account → People) */
+    hideCss.textContent = (acc.hidden || []).filter(function (p) { return /^[a-z-]+$/.test(p); }).map(function (p) {
+      return '.topnav a[href="' + p + '.html"],a.hm[href="' + p + '.html"]{display:none!important}'; }).join('');
   }
   SM.can = function (what) { return !!(SM.me && SM.me.access && SM.me.access[what]); };
   function setUser(u) {
