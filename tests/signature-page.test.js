@@ -82,7 +82,7 @@ function call(user, method, action, body, extra) {
 const row = function (m) { return db.signature_staff.filter(function (r) { return r.mailbox === m; })[0]; };
 const save = function (user, mailbox, fields, at) {
   const r = row(mailbox);
-  return call(user, 'POST', 'save', { mailbox: mailbox, fields: Object.assign({ name: r.name, credentials: r.credentials, title: r.title, phone: r.phone, mobile: r.mobile }, fields),
+  return call(user, 'POST', 'save', { mailbox: mailbox, fields: Object.assign({ name: r.name, credentials: r.credentials, title: r.title }, fields),
     updated_at: at === undefined ? r.updated_at : at });
 };
 
@@ -134,9 +134,9 @@ test('staff can edit their own, matched on either company domain', async functio
   assert.strictEqual(row('jexample@sanctuaryrc.com').updated_by_name, 'Jordan Example');
   assert.notStrictEqual(row('jexample@sanctuaryrc.com').updated_at, '2026-12-01T10:00:00.000001+00:00');
   /* and the other way round */
-  const r2 = await save(OTHER, 'rsample@sanctuaryrecoverycenters.com', { mobile: '602-555-0199' });
+  const r2 = await save(OTHER, 'rsample@sanctuaryrecoverycenters.com', { numbers: [{ type: 'Mobile', number: '602-555-0199' }] });
   assert.strictEqual(r2.status, 200);
-  assert.strictEqual(row('rsample@sanctuaryrecoverycenters.com').mobile, '602-555-0199');
+  assert.strictEqual(row('rsample@sanctuaryrecoverycenters.com').numbers[0].number, '602-555-0199');
 });
 
 test('admins can edit anyone', async function () {
@@ -159,6 +159,27 @@ test('"View as": changes are recorded under the real signed-in admin', async fun
   assert.strictEqual(r.status, 200);
   assert.strictEqual(db.signature_changes[0].changed_by_name, 'Avery Admin');
   assert.strictEqual(db.signature_changes[0].changed_by_id, ADMIN.id);
+});
+
+test('numbers: the boxes start with what the signature shows, and removing all of them sticks', async function () {
+  reset();
+  const m = 'jexample@sanctuaryrc.com';
+  const g = (await call(STAFF, 'GET', 'get&mailbox=' + encodeURIComponent(m))).body.signature;
+  assert.deepStrictEqual(g.numbers.map(function (n) { return n.type; }), ['Main', 'Mobile', 'Fax']);
+  g.numbers.forEach(function (n) { assert.ok(g.html.includes(n.number)); });
+  /* sending the same list back is not a change */
+  assert.strictEqual((await save(STAFF, m, { numbers: g.numbers })).status, 400);
+  const two = [{ type: 'Mobile', number: '(602) 555-0101' }, { type: 'Mobile', number: '(602) 555-0177' }];
+  const r = await save(STAFF, m, { numbers: two });
+  assert.deepStrictEqual(r.body.signature.numbers, two);
+  assert.ok(!r.body.signature.html.includes('978-8783'));
+  const none = await save(STAFF, m, { numbers: [] });
+  assert.deepStrictEqual(none.body.signature.numbers, []);
+  /* undo puts the two back, whatever order the database hands the keys over in */
+  row(m).numbers = []; const last = db.signature_changes[db.signature_changes.length - 1];
+  last.old_values.numbers = last.old_values.numbers.map(function (n) { return { number: n.number, type: n.type }; });
+  assert.strictEqual((await call(ADMIN, 'POST', 'undo', { id: last.id })).status, 200);
+  assert.strictEqual(row(m).numbers.length, 2);
 });
 
 test('booking link: Safe Links are unwrapped, other sites refused, older pages leave it alone', async function () {
@@ -186,9 +207,12 @@ test('bad input is rejected; blanks become null', async function () {
     [{ title: 'Line one\nLine two' }, 'title', /one line/],
     [{ credentials: 'x'.repeat(121) }, 'credentials', /at most 120/],
     [{ name: 'x'.repeat(81) }, 'name', /at most 80/],
-    [{ phone: 'call me' }, 'phone', /digits/],
-    [{ mobile: '602-555-0100; drop' }, 'mobile', /digits/],
-    [{ phone: '(602) 555-0100 x 5' }, 'phone', /digits/],
+    [{ numbers: [{ type: 'Phone', number: 'call me' }] }, 'numbers', /digits/],
+    [{ numbers: [{ type: 'Mobile', number: '602-555-0100; drop' }] }, 'numbers', /digits/],
+    [{ numbers: [{ type: 'Pager', number: '602-555-0100' }] }, 'numbers', /type/],
+    [{ numbers: 'x' }, 'numbers', /type/],
+    [{ numbers: Array(7).fill({ type: 'Phone', number: '602-555-0100' }) }, 'numbers', /up to 6/],
+    [{ numbers: [{ type: 'Phone', number: '(602) 555-0100 x 5' }] }, 'numbers', /digits/],
     [{ title: 42 }, 'title', /text/]
   ];
   for (const [fields, key, re] of bad) {
@@ -198,9 +222,9 @@ test('bad input is rejected; blanks become null', async function () {
   }
   assert.strictEqual(db.signature_changes.length, 0);
   assert.strictEqual(row(m).title, 'Coordinator');
-  const ok = await save(STAFF, m, { name: '  Jordan Example  ', phone: ' (602) 555-0100 ext. 12 ', title: '   ' });
+  const ok = await save(STAFF, m, { name: '  Jordan Example  ', numbers: [{ type: 'Phone', number: ' (602) 555-0100 ext. 12 ' }, { type: 'Fax', number: '  ' }], title: '   ' });
   assert.strictEqual(ok.status, 200);
-  assert.strictEqual(row(m).phone, '(602) 555-0100 ext. 12');
+  assert.deepStrictEqual(row(m).numbers, [{ type: 'Phone', number: '(602) 555-0100 ext. 12' }]);
   assert.strictEqual(row(m).title, null);
   assert.strictEqual(row(m).name, 'Jordan Example');
   /* nothing changed: nothing saved */
@@ -224,12 +248,12 @@ test('what people type is escaped in the HTML', async function () {
 test('every save writes history first; no history, no save', async function () {
   reset();
   const m = 'jexample@sanctuaryrc.com';
-  await save(STAFF, m, { title: 'Manager', mobile: null });
+  await save(STAFF, m, { title: 'Manager', numbers: [] });
   assert.strictEqual(db.signature_changes.length, 1);
   const c = db.signature_changes[0];
   assert.strictEqual(c.mailbox, m);
-  assert.deepStrictEqual(c.old_values, { title: 'Coordinator', mobile: '(602) 555-0101' });
-  assert.deepStrictEqual(c.new_values, { title: 'Manager', mobile: null });
+  assert.deepStrictEqual(c.old_values, { title: 'Coordinator', numbers: [{ type: 'Main', number: '(844) 978-8783' }, { type: 'Mobile', number: '(602) 555-0101' }, { type: 'Fax', number: '(480) 281-5225' }] });
+  assert.deepStrictEqual(c.new_values, { title: 'Manager', numbers: [] });
   assert.strictEqual(c.changed_by_name, 'Jordan Example');
   assert.strictEqual(c.kind, 'edit');
   failHistory = true;

@@ -17,6 +17,7 @@
 .sg-err{font-size:12.5px;color:#C0492B;min-height:0}
 .sg-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .sg-f.wide{grid-column:1/-1}
+.sg-num{display:grid;grid-template-columns:120px minmax(0,320px) auto;gap:8px;align-items:center;margin-bottom:8px;justify-content:start}
 .sg-hint{font-size:12px;color:var(--muted)}
 .sg-frame{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;display:block;height:330px}
 .sg-panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:14px}
@@ -35,7 +36,7 @@
 .sg-list li:first-child{border-top:0}
 .sg-list .d{overflow-wrap:anywhere;font-size:12.5px;color:var(--muted);white-space:pre-line;margin-top:3px}
 .sg-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:10px;padding:1px 8px;background:#fdf6ea;color:#9a5b0f;margin-left:6px}
-@media (max-width:760px){.sg-pick,.sg-form,.sg-panes{grid-template-columns:1fr}.sg-list li{grid-template-columns:1fr}}
+@media (max-width:760px){.sg-num{grid-template-columns:96px minmax(0,1fr) auto}.sg-pick,.sg-form,.sg-panes{grid-template-columns:1fr}.sg-list li{grid-template-columns:1fr}}
 @media (max-width:760px), (pointer:coarse){.sg-f input,.sg-f select{font-size:16px;min-height:44px}.sg-btn{min-height:44px}}
 </style>
 </head>
@@ -56,10 +57,9 @@ var FIELDS = [
   { k: 'name', label: 'Name', hint: 'As it should appear, e.g. Jordan Example', max: 80, wide: false },
   { k: 'credentials', label: 'Credentials', hint: 'Optional, e.g. LCSW, LISAC — shown after your name', max: 120 },
   { k: 'title', label: 'Job title', hint: 'Optional', max: 120 },
-  { k: 'phone', label: 'Phone', hint: 'Optional, e.g. (602) 555-0100 ext. 12', max: 40, tel: true },
-  { k: 'mobile', label: 'Mobile', hint: 'Optional', max: 40, tel: true },
   { k: 'booking_url', label: 'Booking link', hint: 'Optional. Adds "Book time to meet with me". In Outlook, open Calendar, then your Bookings page, choose Share and paste the link here.', max: 4000, wide: true }
 ];
+var TYPES = ['Main', 'Phone', 'Mobile', 'Fax'], MAX_NUMBERS = 6;
 var SIG_WIDTH = 620;
 var S = { staff: [], me: null, admin: false, viewingAs: null, sel: null, sig: null, saved: '', error: '', changes: null };
 var h = SM.h;
@@ -88,11 +88,15 @@ function show(id, html) {
 function values() {
   var o = {};
   FIELDS.forEach(function (f) { var el = document.getElementById('sg-' + f.k); o[f.k] = el ? el.value.trim() : ''; });
+  o.numbers = [].map.call(document.querySelectorAll('.sg-num'), function (r) {
+    return { type: r.querySelector('select').value, number: r.querySelector('input').value.trim() };
+  }).filter(function (n) { return n.number; });
   return o;
 }
 function loaded() {
   var o = {};
   FIELDS.forEach(function (f) { o[f.k] = (S.sig && S.sig[f.k]) || ''; });
+  o.numbers = ((S.sig && S.sig.numbers) || []).map(function (n) { return { type: n.type, number: n.number }; });
   return o;
 }
 function changed() { return JSON.stringify(values()) !== JSON.stringify(loaded()); }
@@ -123,12 +127,28 @@ function picker() {
   (S.listError ? '<div class="warn" style="margin-top:14px">' + h(S.listError) + '</div>' : '');
 }
 
+/* one line per number in the signature, top to bottom */
+function numberRow(n, lock) {
+  return '<div class="sg-num"><select aria-label="Type of number"' + (lock ? ' disabled' : '') + '>' + TYPES.map(function (t) {
+      return '<option' + (t === n.type ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>' +
+    '<input type="tel" maxlength="40" placeholder="(602) 555-0100" aria-label="Number" value="' + h(n.number || '') + '"' + (lock ? ' disabled' : '') + '>' +
+    (lock ? '' : '<button type="button" class="sg-btn alt small" data-rm aria-label="Remove ' + h(n.type + ' ' + (n.number || '')) + '">Remove</button>') + '</div>';
+}
+function numbersBox(s, lock) {
+  return '<div class="sg-f wide"><span class="sg-l">Phone numbers</span><div id="sg-nums">' +
+    (s.numbers || []).map(function (n) { return numberRow(n, lock); }).join('') + '</div>' +
+    (lock ? '' : '<div><button type="button" class="sg-btn alt small" id="sg-addnum">+ Add a number</button></div>') +
+    '<span class="sg-hint">Shown in this order. The main line and fax are the company\'s; remove any you don\'t want in your signature.</span>' +
+    '<span class="sg-err" id="sg-numbers-e" role="alert"></span></div>';
+}
+function drawNumbers(list) { document.getElementById('sg-nums').innerHTML = (list || []).map(function (n) { return numberRow(n); }).join(''); }
+
 function editor() {
   var s = S.sig;
   if (!s) { return S.sel ? '<p class="sg-note">Loading…</p>' : ''; }
   var lock = !s.can_edit;
   var form = '<div class="sg-form">' + FIELDS.map(function (f) {
-    return '<div class="sg-f' + (f.wide ? ' wide' : '') + '"><label class="sg-l" for="sg-' + f.k + '">' + h(f.label) + '</label>' +
+    return (f.k === 'booking_url' ? numbersBox(s, lock) : '') + '<div class="sg-f' + (f.wide ? ' wide' : '') + '"><label class="sg-l" for="sg-' + f.k + '">' + h(f.label) + '</label>' +
       '<input type="' + (f.tel ? 'tel' : 'text') + '" id="sg-' + f.k + '" maxlength="' + f.max + '" value="' + h(s[f.k] || '') + '"' +
       (f.k === 'name' ? ' required' : '') + (lock ? ' disabled' : '') + ' aria-describedby="sg-' + f.k + '-e">' +
       '<span class="sg-hint">' + h(f.hint) + '</span><span class="sg-err" id="sg-' + f.k + '-e" role="alert"></span></div>';
@@ -136,6 +156,9 @@ function editor() {
     '<div class="sg-f"><label class="sg-l" for="sg-email">Email</label>' +
     '<input type="text" id="sg-email" value="' + h(s.email_shown || '') + '" readonly>' +
     '<span class="sg-hint">Set from the person\'s mailbox. Can\'t be changed here.</span></div>' +
+    '<div class="sg-f"><label class="sg-l" for="sg-addr">Address and website</label>' +
+    '<input type="text" id="sg-addr" value="' + h((s.address || '') + ' · sanctuaryRC.com') + '" readonly>' +
+    '<span class="sg-hint">The same for everyone.</span></div>' +
   '</div>';
   return '<section><div class="eyebrow">' + h(s.name) + '</div>' +
     '<div class="sg-panes">' +
@@ -155,6 +178,9 @@ function editor() {
   '</section>';
 }
 
+function shown(v) {
+  return Array.isArray(v) ? v.map(function (n) { return n.type + ' ' + n.number; }).join(', ') || '(none)' : v || '(blank)';
+}
 function changesSection() {
   if (!S.admin) { return ''; }
   var body;
@@ -165,7 +191,8 @@ function changesSection() {
       var keys = Object.keys(c.new_values || {});
       var lines = keys.map(function (k) {
         var f = FIELDS.filter(function (x) { return x.k === k; })[0];
-        return (f ? f.label : k) + ': ' + ((c.old_values || {})[k] || '(blank)') + ' → ' + (c.new_values[k] || '(blank)');
+        var label = f ? f.label : { numbers: 'Phone numbers', phone: 'Phone', mobile: 'Mobile' }[k] || k;
+        return label + ': ' + shown((c.old_values || {})[k]) + ' → ' + shown(c.new_values[k]);
       }).join('\n');
       var flag = keys.indexOf('title') >= 0 || keys.indexOf('credentials') >= 0;
       return '<li><div><b>' + h(c.person) + '</b>' + (c.kind === 'undo' ? '<span class="sg-tag">Undo</span>' : '') +
@@ -230,14 +257,30 @@ function wireEditor() {
     var el = document.getElementById('sg-' + f.k);
     if (el && !el.disabled) { el.oninput = onEdit; }
   });
+  var nums = document.getElementById('sg-nums'), add = document.getElementById('sg-addnum');
+  if (add) {
+    nums.oninput = onEdit;
+    nums.onclick = function (e) {
+      var b = e.target.closest('[data-rm]');
+      if (b) { b.parentNode.remove(); numberLimit(); onEdit(); add.focus(); }
+    };
+    add.onclick = function () {
+      nums.insertAdjacentHTML('beforeend', numberRow({ type: 'Mobile', number: '' }));
+      numberLimit(); nums.lastElementChild.querySelector('input').focus();
+    };
+    numberLimit();
+  }
   var save = document.getElementById('sg-save'), cancel = document.getElementById('sg-cancel');
   if (save) { save.onclick = submit; }
   if (cancel) {
     cancel.onclick = function () {
       FIELDS.forEach(function (f) { document.getElementById('sg-' + f.k).value = (S.sig[f.k] || ''); });
-      clearErrors(); S.previewHtml = null; show('sg-pre', S.sig.html); buttons(); msg('');
+      drawNumbers(S.sig.numbers); numberLimit(); clearErrors(); S.previewHtml = null; show('sg-pre', S.sig.html); buttons(); msg('');
     };
   }
+}
+function numberLimit() {
+  document.getElementById('sg-addnum').disabled = document.querySelectorAll('.sg-num').length >= MAX_NUMBERS;
 }
 function msg(text, err) {
   var m = document.getElementById('sg-msg');
@@ -255,6 +298,7 @@ function clearErrors() {
     if (el) { el.removeAttribute('aria-invalid'); }
     if (e) { e.textContent = ''; }
   });
+  var ne = document.getElementById('sg-numbers-e'); if (ne) { ne.textContent = ''; }
 }
 function showErrors(errs) {
   clearErrors();

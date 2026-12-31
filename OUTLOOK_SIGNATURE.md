@@ -40,7 +40,8 @@ on Home.
   over everyone. Anyone not on the list is told to contact Brian Reinhart.
 - "Your signature now" shows the real signature, exactly as it goes out, in a
   sandboxed frame. The preview updates as they type.
-- They edit fields: name, credentials, job title, phone, mobile and booking link. The email
+- They edit fields: name, credentials, job title, phone numbers (add, change or remove any) and
+  booking link. The email
   is read-only. Nobody edits HTML. The server builds every signature with
   `lib/signature-html.js`, so everyone keeps the same format.
 - Staff can see and change only their own, matched on the part of the email
