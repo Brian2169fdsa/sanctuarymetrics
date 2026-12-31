@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email signature — Sanctuary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="report.css">
+<style>
+.sg-steps{margin:10px 0 0;padding-left:20px;font-size:14px;line-height:1.7}
+.sg-pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;align-items:end;margin-top:16px;max-width:760px}
+.sg-f{display:flex;flex-direction:column;gap:5px}
+.sg-l{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}
+.sg-f input,.sg-f select{font-family:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-width:0}
+.sg-f input[readonly]{background:var(--paper);color:var(--muted)}
+.sg-f input:focus,.sg-f select:focus{outline:2px solid var(--blue);outline-offset:1px}
+.sg-f input[aria-invalid="true"]{border-color:#C0492B}
+.sg-err{font-size:12.5px;color:#C0492B;min-height:0}
+.sg-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sg-hint{font-size:12px;color:var(--muted)}
+.sg-frame{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;display:block;height:330px}
+.sg-panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:14px}
+.sg-pane h3{margin:0 0 8px}
+.sg-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.sg-btn{font-family:inherit;font-size:14px;font-weight:700;color:#fff;background:var(--teal);border:0;border-radius:8px;padding:11px 22px;cursor:pointer}
+.sg-btn.alt{background:#fff;color:var(--teal);border:1px solid var(--line)}
+.sg-btn.small{font-size:12.5px;padding:7px 12px}
+.sg-btn:disabled{opacity:.5;cursor:default}
+.sg-msg{font-size:13.5px;margin:10px 0 0}
+.sg-msg.err{color:#C0492B}
+.sg-ok{border-left:4px solid #2E8B6F;background:#eef7f3;border-radius:0 9px 9px 0;padding:12px 16px;margin:14px 0 0;font-size:14px}
+.sg-note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.sg-list{list-style:none;padding:0;margin:0}
+.sg-list li{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:start}
+.sg-list li:first-child{border-top:0}
+.sg-list .d{font-size:12.5px;color:var(--muted);white-space:pre-line;margin-top:3px}
+.sg-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:10px;padding:1px 8px;background:#fdf6ea;color:#9a5b0f;margin-left:6px}
+@media (max-width:760px){.sg-pick,.sg-form,.sg-panes{grid-template-columns:1fr}.sg-list li{grid-template-columns:1fr}}
+@media (max-width:760px), (pointer:coarse){.sg-f input,.sg-f select{font-size:16px;min-height:44px}.sg-btn{min-height:44px}}
+</style>
+</head>
+<body><div class="sheet" id="sheet"></div>
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script src="account.js"></script>
+<script>
+/* ── Email signature ───────────────────────────────────────────────────────
+   Pick a name, see the signature exactly as it goes out, change the fields,
+   submit. The server (lib/signature-page.js, at /api/auth?signature=…) makes
+   every piece of HTML with lib/signature-html.js — the same code the Outlook
+   add-in uses — so this page never builds a signature itself, and staff can
+   only edit fields, never the design. The server also decides who may save:
+   your own signature, or anyone's if you're an admin.                     */
+var API = '/api/auth?signature=';
+var FIELDS = [
+  { k: 'name', label: 'Name', hint: 'As it should appear, e.g. Jordan Example', max: 80, wide: false },
+  { k: 'credentials', label: 'Credentials', hint: 'Optional, e.g. LCSW, LISAC — shown after your name', max: 120 },
+  { k: 'title', label: 'Job title', hint: 'Optional', max: 120 },
+  { k: 'phone', label: 'Phone', hint: 'Optional, e.g. (602) 555-0100 ext. 12', max: 40, tel: true },
+  { k: 'mobile', label: 'Mobile', hint: 'Optional', max: 40, tel: true }
+];
+var SIG_WIDTH = 620;
+var S = { staff: [], me: null, admin: false, viewingAs: null, sel: null, sig: null, saved: '', error: '', changes: null };
+var h = SM.h;
+
+function frame(id, title) {
+  return '<iframe class="sg-frame" id="' + id + '" title="' + h(title) + '" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>';
+}
+/* the server's HTML, shown as-is in a sandbox: no scripts run in it */
+function show(id, html) {
+  var f = document.getElementById(id);
+  if (!f) { return; }
+  /* drawn at the width an email gets, then scaled down to fit a phone */
+  f.onload = function () {
+    try {
+      var d = f.contentDocument, box = d.getElementById('sg'), room = d.documentElement.clientWidth - 24;
+      var z = room < SIG_WIDTH ? room / SIG_WIDTH : 1;
+      box.style.zoom = z < 1 ? String(z) : '';
+      f.style.height = Math.max(120, Math.ceil(box.offsetHeight * z) + 28) + 'px';
+    } catch (e) { /* keep the default size */ }
+  };
+  f.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><base target="_blank">' +
+    '<style>html,body{margin:0;background:#fff}body{padding:12px}#sg{width:' + SIG_WIDTH + 'px}</style></head><body><div id="sg">' +
+    (html || '') + '</div></body></html>';
+}
+
+function values() {
+  var o = {};
+  FIELDS.forEach(function (f) { var el = document.getElementById('sg-' + f.k); o[f.k] = el ? el.value.trim() : ''; });
+  return o;
+}
+function loaded() {
+  var o = {};
+  FIELDS.forEach(function (f) { o[f.k] = (S.sig && S.sig[f.k]) || ''; });
+  return o;
+}
+function changed() { return JSON.stringify(values()) !== JSON.stringify(loaded()); }
+
+function picker() {
+  var opts = S.staff.map(function (p) {
+    return '<option value="' + h(p.mailbox) + '"' + (p.mailbox === S.sel ? ' selected' : '') + '>' + h(p.name) + '</option>';
+  }).join('');
+  return '<div class="sg-pick">' +
+    '<div class="sg-f"><label class="sg-l" for="sg-q">Search</label>' +
+      '<input type="search" id="sg-q" placeholder="Type a name" autocomplete="off"></div>' +
+    '<div class="sg-f"><label class="sg-l" for="sg-who">Name</label>' +
+      '<select id="sg-who"><option value="">Choose a name…</option>' + opts + '</select></div>' +
+  '</div>' +
+  (S.me || S.listError ? '' : '<div class="warn" style="margin-top:14px">' + (S.viewingAs ? h(S.viewingAs) + ' isn\'t' : 'You aren\'t') +
+    ' on the signature list yet. Contact Brian Reinhart to be added.</div>');
+}
+
+function editor() {
+  var s = S.sig;
+  if (!s) { return S.sel ? '<p class="sg-note">Loading…</p>' : ''; }
+  var lock = !s.can_edit;
+  var form = '<div class="sg-form">' + FIELDS.map(function (f) {
+    return '<div class="sg-f"><label class="sg-l" for="sg-' + f.k + '">' + h(f.label) + '</label>' +
+      '<input type="' + (f.tel ? 'tel' : 'text') + '" id="sg-' + f.k + '" maxlength="' + f.max + '" value="' + h(s[f.k] || '') + '"' +
+      (f.k === 'name' ? ' required' : '') + (lock ? ' disabled' : '') + ' aria-describedby="sg-' + f.k + '-e">' +
+      '<span class="sg-hint">' + h(f.hint) + '</span><span class="sg-err" id="sg-' + f.k + '-e" role="alert"></span></div>';
+  }).join('') +
+    '<div class="sg-f"><label class="sg-l" for="sg-email">Email</label>' +
+    '<input type="text" id="sg-email" value="' + h(s.email_shown || '') + '" readonly>' +
+    '<span class="sg-hint">Set from the person\'s mailbox. Can\'t be changed here.</span></div>' +
+  '</div>';
+  return '<section><div class="eyebrow">' + h(s.name) + '</div>' +
+    '<div class="sg-panes">' +
+      '<div class="sg-pane"><h3>Your signature now</h3>' + frame('sg-now', 'The signature as it goes out now') +
+        '<p class="sg-note">' + (s.updated_by_name ? 'Last changed by ' + h(s.updated_by_name) + (s.updated_at ? ', ' + h(SM.ago(s.updated_at)) : '') + '.' : '') +
+        (s.active ? '' : ' Turned off: Outlook leaves this person\'s emails alone.') + '</p></div>' +
+      '<div class="sg-pane"><h3>Preview</h3>' + frame('sg-pre', 'Preview of the signature with your changes') +
+        '<p class="sg-note" id="sg-pre-note">Updates as you type.</p></div>' +
+    '</div>' +
+    '<h3 style="margin:22px 0 10px">Make changes</h3>' +
+    (lock ? '<div class="warn" style="margin-bottom:12px">You can look at this signature, but only ' + h(s.name) + ' or an admin can change it.</div>' : '') +
+    form +
+    (lock ? '' : '<div class="sg-btns"><button type="button" class="sg-btn" id="sg-save" disabled>Submit</button>' +
+      '<button type="button" class="sg-btn alt" id="sg-cancel" disabled>Cancel</button></div>') +
+    '<div class="sg-msg' + (S.error ? ' err' : '') + '" id="sg-msg" role="status">' + S.error + '</div>' +
+    (S.saved ? '<div class="sg-ok" role="status">' + h(S.saved) + '</div>' : '') +
+  '</section>';
+}
+
+function changesSection() {
+  if (!S.admin) { return ''; }
+  var body;
+  if (!S.changes) { body = '<p class="sg-note">Loading…</p>'; }
+  else if (!S.changes.length) { body = '<p class="sg-note">No changes yet.</p>'; }
+  else {
+    body = '<ul class="sg-list">' + S.changes.map(function (c) {
+      var keys = Object.keys(c.new_values || {});
+      var lines = keys.map(function (k) {
+        var f = FIELDS.filter(function (x) { return x.k === k; })[0];
+        return (f ? f.label : k) + ': ' + ((c.old_values || {})[k] || '(blank)') + ' → ' + (c.new_values[k] || '(blank)');
+      }).join('\n');
+      var flag = keys.indexOf('title') >= 0 || keys.indexOf('credentials') >= 0;
+      return '<li><div><b>' + h(c.person) + '</b>' + (c.kind === 'undo' ? '<span class="sg-tag">Undo</span>' : '') +
+        (flag ? '<span class="sg-tag">' + (keys.indexOf('title') >= 0 ? 'Title' : 'Credentials') + ' changed</span>' : '') +
+        '<div class="d">' + h(lines) + '</div>' +
+        '<div class="d">' + h(c.changed_by_name || 'Someone') + ' · ' + h(SM.ago(c.changed_at)) + (c.undone_at ? ' · undone' : '') + '</div></div>' +
+        (c.undone_at || c.kind === 'undo' ? '' : '<button type="button" class="sg-btn alt small" data-undo="' + h(c.id) + '">Undo</button>') + '</li>';
+    }).join('') + '</ul>';
+  }
+  return '<section><div class="eyebrow">Admins</div><h2 style="font-size:22px;margin:6px 0 4px">Recent changes</h2>' +
+    '<p class="sg-note" style="margin:0 0 10px">Every saved change, newest first. Undo puts the old values back, if nobody has changed that signature since.</p>' +
+    body + '<div class="sg-msg" id="sg-hmsg" role="status"></div></section>';
+}
+
+function render() {
+  document.getElementById('sheet').innerHTML =
+    pageHeader('Email signature', 'Sanctuary Recovery Centers &nbsp;·&nbsp; Internal', 'The signature Outlook adds to your emails', 'signature') +
+    '<section><div class="eyebrow">Email</div><h2 style="font-size:26px;margin:6px 0 0">Your email signature</h2>' +
+      '<p class="lead" style="margin-bottom:0">Outlook adds this signature to every new email, reply and forward. Keep your details right here and everyone\'s signature stays in the same format.</p>' +
+      '<h3 style="margin:18px 0 0">How to use this page</h3>' +
+      '<ol class="sg-steps"><li><b>Pick your name</b> from the list. It\'s already picked if you\'re on it.</li>' +
+        '<li><b>Check your signature</b> as it goes out now.</li>' +
+        '<li><b>Make changes</b> to your name, credentials, job title or phone numbers. The preview updates as you type.</li>' +
+        '<li><b>Submit.</b> Your next new email uses the new signature.</li></ol>' +
+      (S.viewingAs ? '<div class="warn" style="margin-top:14px">You\'re viewing as ' + h(S.viewingAs) + '. Any change you submit is saved under your own name.</div>' : '') +
+      (S.staff.length || S.me !== undefined ? picker() : '<p class="sg-note">Loading the list…</p>') +
+    '</section><div id="sg-editor"></div><div id="sg-history"></div>' + pageFooter('signature list');
+  wirePicker(); drawEditor(); drawHistory();
+}
+function drawEditor() {
+  var box = document.getElementById('sg-editor');
+  if (!box) { return; }
+  box.innerHTML = editor();
+  wireEditor();
+  if (S.sig) { show('sg-now', S.sig.html); show('sg-pre', S.previewHtml || S.sig.html); }
+}
+function drawHistory() {
+  var box = document.getElementById('sg-history');
+  if (!box) { return; }
+  box.innerHTML = changesSection();
+  [].forEach.call(box.querySelectorAll('[data-undo]'), function (b) { b.onclick = function () { undo(b.getAttribute('data-undo'), b); }; });
+}
+
+var timer = null, seq = 0;
+function wirePicker() {
+  var who = document.getElementById('sg-who'), q = document.getElementById('sg-q');
+  if (who) { who.onchange = function () { choose(who.value); }; }
+  if (q) {
+    q.oninput = function () {
+      var t = q.value.trim().toLowerCase();
+      [].forEach.call(who.options, function (o, i) { if (i) { o.hidden = !!t && o.textContent.toLowerCase().indexOf(t) < 0; } });
+      var hits = [].filter.call(who.options, function (o, i) { return i && !o.hidden; });
+      if (hits.length === 1 && who.value !== hits[0].value) { who.value = hits[0].value; choose(hits[0].value); }
+    };
+  }
+}
+function wireEditor() {
+  FIELDS.forEach(function (f) {
+    var el = document.getElementById('sg-' + f.k);
+    if (el && !el.disabled) { el.oninput = onEdit; }
+  });
+  var save = document.getElementById('sg-save'), cancel = document.getElementById('sg-cancel');
+  if (save) { save.onclick = submit; }
+  if (cancel) {
+    cancel.onclick = function () {
+      FIELDS.forEach(function (f) { document.getElementById('sg-' + f.k).value = (S.sig[f.k] || ''); });
+      clearErrors(); S.previewHtml = null; show('sg-pre', S.sig.html); buttons(); msg('');
+    };
+  }
+}
+function msg(text, err) {
+  var m = document.getElementById('sg-msg');
+  if (m) { m.textContent = text; m.className = 'sg-msg' + (err ? ' err' : ''); }
+}
+function buttons() {
+  var c = changed();
+  var save = document.getElementById('sg-save'), cancel = document.getElementById('sg-cancel');
+  if (save) { save.disabled = !c; }
+  if (cancel) { cancel.disabled = !c; }
+}
+function clearErrors() {
+  FIELDS.forEach(function (f) {
+    var el = document.getElementById('sg-' + f.k), e = document.getElementById('sg-' + f.k + '-e');
+    if (el) { el.removeAttribute('aria-invalid'); }
+    if (e) { e.textContent = ''; }
+  });
+}
+function showErrors(errs) {
+  clearErrors();
+  Object.keys(errs || {}).forEach(function (k) {
+    var el = document.getElementById('sg-' + k), e = document.getElementById('sg-' + k + '-e');
+    if (el) { el.setAttribute('aria-invalid', 'true'); }
+    if (e) { e.textContent = errs[k]; }
+  });
+}
+function onEdit() {
+  S.saved = '';
+  var ok = document.querySelector('.sg-ok');
+  if (ok) { ok.remove(); }
+  buttons();
+  clearTimeout(timer);
+  timer = setTimeout(preview, 400);
+}
+function preview() {
+  var mine = ++seq, note = document.getElementById('sg-pre-note');
+  SM.api('POST', API + 'preview', { mailbox: S.sel, fields: values() }).then(function (j) {
+    if (mine !== seq) { return; }
+    clearErrors(); S.previewHtml = j.html; show('sg-pre', j.html);
+    if (note) { note.textContent = 'Updates as you type.'; note.className = 'sg-note'; }
+  }, function (e) {
+    if (mine !== seq) { return; }
+    showErrors(e.fields || null);
+    if (note) { note.textContent = e.code === 'invalid' ? 'Fix the highlighted field to see the preview.' : e.message; note.className = 'sg-note sg-err'; }
+  });
+}
+function submit() {
+  var b = document.getElementById('sg-save');
+  b.disabled = true; msg('Saving…');
+  clearTimeout(timer);
+  SM.api('POST', API + 'save', { mailbox: S.sel, fields: values(), updated_at: S.sig.updated_at }).then(function (j) {
+    S.sig = j.signature; S.previewHtml = null; S.error = '';
+    S.saved = 'Saved. Your next new email will use this signature.';
+    drawEditor(); loadChanges();
+  }, function (e) {
+    if (e.code === 'conflict') {
+      msg(''); var m = document.getElementById('sg-msg');
+      m.className = 'sg-msg err';
+      m.innerHTML = h(e.message) + ' <button type="button" class="sg-btn alt small" id="sg-reload">Reload</button>';
+      document.getElementById('sg-reload').onclick = function () { choose(S.sel); };
+    } else {
+      showErrors(e.fields || null); msg(e.message, true);
+    }
+    buttons();
+  });
+}
+function choose(mailbox) {
+  S.sel = mailbox || null; S.sig = null; S.saved = ''; S.error = ''; S.previewHtml = null;
+  if (S.sel) { try { window.history.replaceState(null, '', '#' + encodeURIComponent(S.sel)); } catch (e) { /* not important */ } }
+  var who = document.getElementById('sg-who');
+  if (who && who.value !== (S.sel || '')) { who.value = S.sel || ''; }
+  drawEditor();
+  if (!S.sel) { return; }
+  var want = S.sel;
+  SM.api('GET', API + 'get&mailbox=' + encodeURIComponent(want)).then(function (j) {
+    if (S.sel !== want) { return; }
+    S.sig = j.signature; drawEditor();
+  }, function (e) { if (S.sel !== want) { return; } S.error = h(e.message); S.sig = null; drawEditor(); });
+}
+function loadChanges() {
+  if (!S.admin) { return; }
+  SM.api('GET', API + 'changes').then(function (j) { S.changes = j.changes; drawHistory(); },
+    function (e) { S.changes = []; drawHistory(); var m = document.getElementById('sg-hmsg'); if (m) { m.textContent = e.message; m.className = 'sg-msg err'; } });
+}
+function undo(id, btn) {
+  btn.disabled = true;
+  SM.api('POST', API + 'undo', { id: id }).then(function () {
+    loadChanges();
+    if (S.sel) { choose(S.sel); }
+  }, function (e) {
+    btn.disabled = false;
+    var m = document.getElementById('sg-hmsg'); if (m) { m.textContent = e.message; m.className = 'sg-msg err'; }
+  });
+}
+
+SM.ready.then(function (u) {
+  if (!u) { document.getElementById('sheet').innerHTML = SM.signInCard('signature.html', 'Sign in to see your email signature.'); return; }
+  S.me = undefined; render();
+  SM.api('GET', API + 'list').then(function (j) {
+    S.staff = j.staff || []; S.me = j.me; S.admin = !!j.admin; S.viewingAs = j.viewing_as;
+    var hash = decodeURIComponent(location.hash.slice(1) || '').toLowerCase();
+    var pre = S.staff.some(function (p) { return p.mailbox === hash; }) ? hash : S.me;
+    render();
+    if (pre) { choose(pre); }
+    loadChanges();
+  }, function (e) {
+    S.staff = []; S.me = null; S.listError = true; render();
+    var p = document.querySelector('.sg-pick'); if (p) { p.insertAdjacentHTML('afterend', '<div class="warn" style="margin-top:14px">' + h(e.message) + '</div>'); }
+  });
+});
+</script>
+</body></html>

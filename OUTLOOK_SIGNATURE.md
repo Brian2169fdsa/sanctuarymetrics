@@ -29,4 +29,52 @@ replacing any signature they had saved. Staff do nothing.
 To change the key, repeat steps 2 to 4 with an update to the same app. The old
 key stops working as soon as the site redeploys.
 
-Tests: `node --test tests/signatures.test.js`
+## Self-service page: signature.html
+
+Staff keep their own details right: **Email signature** in the site menu and
+on Home.
+
+- Pick a name. The signed-in person is picked already, and anyone not on the
+  list is told to contact Brian Reinhart.
+- "Your signature now" shows the real signature, exactly as it goes out, in a
+  sandboxed frame. The preview updates as they type.
+- They edit fields: name, credentials, job title, phone and mobile. The email
+  is read-only. Nobody edits HTML. The server builds every signature with
+  `lib/signature-html.js`, so everyone keeps the same format.
+- Anyone signed in can look at anyone's signature. Staff can change only their
+  own, matched on the part of the email before the @ on either company domain.
+  Admins can change anyone's. The server enforces this. During "View as",
+  changes are saved under the real signed-in admin.
+- A save updates `signature_staff`, including `updated_by_name` and
+  `updated_at`, so the person's next new email in Outlook uses it. If someone
+  else saved the same row in the meantime, the page says so and asks them to
+  reload instead of overwriting.
+- Every save first writes a row to `signature_changes`. If that fails, the
+  change isn't saved. Admins see **Recent changes** on the page, with **Undo**.
+- Admins get an alert for each change, with title and credential changes
+  called out.
+
+Server code: `lib/signature-page.js`, reached at `/api/auth?signature=…`,
+because the site is at Vercel's 12-function limit.
+
+### Setup
+
+1. Supabase → SQL Editor: run `supabase/signature-changes.sql`, after
+   `signatures.sql`. Both are also in `supabase/ALL.sql`.
+2. Optional, Power Automate: set `SIGNATURE_WEBHOOK_URL` in Vercel (Production)
+   to an HTTP-triggered flow's URL and redeploy. Each change is POSTed there
+   as JSON:
+
+   ```json
+   { "event": "signature.changed",
+     "change_id": "…", "mailbox": "…", "name": "…",
+     "changed_by": "…", "changed_by_email": "…", "changed_at": "…",
+     "changes": { "title": { "old": "…", "new": "…" } },
+     "title_changed": true, "credentials_changed": false }
+   ```
+
+   An undo sends `"event": "signature.undone"`. If the flow is down or slow
+   (5 seconds), the save still stands, and the error is logged without
+   anyone's details.
+
+Tests: `npm test` (`tests/signatures.test.js` and `tests/signature-page.test.js`)
