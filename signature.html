@@ -16,6 +16,7 @@
 .sg-f input[aria-invalid="true"]{border-color:#C0492B}
 .sg-err{font-size:12.5px;color:#C0492B;min-height:0}
 .sg-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sg-f.wide{grid-column:1/-1}
 .sg-hint{font-size:12px;color:var(--muted)}
 .sg-frame{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;display:block;height:330px}
 .sg-panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:14px}
@@ -32,7 +33,7 @@
 .sg-list{list-style:none;padding:0;margin:0}
 .sg-list li{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:start}
 .sg-list li:first-child{border-top:0}
-.sg-list .d{font-size:12.5px;color:var(--muted);white-space:pre-line;margin-top:3px}
+.sg-list .d{overflow-wrap:anywhere;font-size:12.5px;color:var(--muted);white-space:pre-line;margin-top:3px}
 .sg-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:10px;padding:1px 8px;background:#fdf6ea;color:#9a5b0f;margin-left:6px}
 @media (max-width:760px){.sg-pick,.sg-form,.sg-panes{grid-template-columns:1fr}.sg-list li{grid-template-columns:1fr}}
 @media (max-width:760px), (pointer:coarse){.sg-f input,.sg-f select{font-size:16px;min-height:44px}.sg-btn{min-height:44px}}
@@ -56,7 +57,8 @@ var FIELDS = [
   { k: 'credentials', label: 'Credentials', hint: 'Optional, e.g. LCSW, LISAC — shown after your name', max: 120 },
   { k: 'title', label: 'Job title', hint: 'Optional', max: 120 },
   { k: 'phone', label: 'Phone', hint: 'Optional, e.g. (602) 555-0100 ext. 12', max: 40, tel: true },
-  { k: 'mobile', label: 'Mobile', hint: 'Optional', max: 40, tel: true }
+  { k: 'mobile', label: 'Mobile', hint: 'Optional', max: 40, tel: true },
+  { k: 'booking_url', label: 'Booking link', hint: 'Optional. Adds "Book time to meet with me". In Outlook, open Calendar, then your Bookings page, choose Share and paste the link here.', max: 4000, wide: true }
 ];
 var SIG_WIDTH = 620;
 var S = { staff: [], me: null, admin: false, viewingAs: null, sel: null, sig: null, saved: '', error: '', changes: null };
@@ -126,7 +128,7 @@ function editor() {
   if (!s) { return S.sel ? '<p class="sg-note">Loading…</p>' : ''; }
   var lock = !s.can_edit;
   var form = '<div class="sg-form">' + FIELDS.map(function (f) {
-    return '<div class="sg-f"><label class="sg-l" for="sg-' + f.k + '">' + h(f.label) + '</label>' +
+    return '<div class="sg-f' + (f.wide ? ' wide' : '') + '"><label class="sg-l" for="sg-' + f.k + '">' + h(f.label) + '</label>' +
       '<input type="' + (f.tel ? 'tel' : 'text') + '" id="sg-' + f.k + '" maxlength="' + f.max + '" value="' + h(s[f.k] || '') + '"' +
       (f.k === 'name' ? ' required' : '') + (lock ? ' disabled' : '') + ' aria-describedby="sg-' + f.k + '-e">' +
       '<span class="sg-hint">' + h(f.hint) + '</span><span class="sg-err" id="sg-' + f.k + '-e" role="alert"></span></div>';
@@ -186,7 +188,7 @@ function render() {
       '<h3 style="margin:18px 0 0">How to use this page</h3>' +
       '<ol class="sg-steps">' + (S.admin ? '<li><b>Pick a name.</b> Yours is already picked. As an admin you can see and change everyone\'s.</li>' : '') +
         '<li><b>Check ' + (S.admin ? 'the' : 'your') + ' signature</b> as it goes out now.</li>' +
-        '<li><b>Make changes</b> to your name, credentials, job title or phone numbers. The preview updates as you type.</li>' +
+        '<li><b>Make changes</b> to your name, credentials, job title, phone numbers or booking link. The preview updates as you type.</li>' +
         '<li><b>Submit.</b> Your next new email uses the new signature.</li></ol>' +
       (S.viewingAs ? '<div class="warn" style="margin-top:14px">You\'re viewing as ' + h(S.viewingAs) + '. Any change you submit is saved under your own name.</div>' : '') +
       (S.staff.length || S.me !== undefined ? picker() : '<p class="sg-note">Loading the list…</p>') +

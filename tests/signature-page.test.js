@@ -50,7 +50,7 @@ global.fetch = async function (url, opts) {
   if (method === 'GET') {
     const sel = u.searchParams.get('select');
     return json(200, filter(rows, qs).map(function (r) {
-      if (!sel) { return r; }
+      if (!sel || sel === '*') { return r; }
       const o = {}; sel.split(',').forEach(function (c) { o[c] = r[c]; }); return o;
     }));
   }
@@ -159,6 +159,23 @@ test('"View as": changes are recorded under the real signed-in admin', async fun
   assert.strictEqual(r.status, 200);
   assert.strictEqual(db.signature_changes[0].changed_by_name, 'Avery Admin');
   assert.strictEqual(db.signature_changes[0].changed_by_id, ADMIN.id);
+});
+
+test('booking link: Safe Links are unwrapped, other sites refused, older pages leave it alone', async function () {
+  reset();
+  const m = 'jexample@sanctuaryrc.com', url = 'https://outlook.office.com/bookwithme/user/abc@sanctuaryrc.com?anonymous&ep=x';
+  const wrapped = 'https://nam12.safelinks.protection.outlook.com/?url=' + encodeURIComponent(url) + '&data=' + 'z'.repeat(300) + '&reserved=0';
+  const r = await save(STAFF, m, { booking_url: wrapped });
+  assert.strictEqual(r.status, 200);
+  assert.strictEqual(row(m).booking_url, url);
+  assert.match(r.body.signature.html, /Book time to meet with me/);
+  const bad = await save(STAFF, m, { booking_url: 'https://example.com/book' });
+  assert.strictEqual(bad.status, 400);
+  assert.match(bad.body.fields.booking_url, /Microsoft booking page/);
+  assert.strictEqual((await save(STAFF, m, { title: 'Lead' })).status, 200);
+  assert.strictEqual(row(m).booking_url, url);
+  assert.strictEqual((await save(STAFF, m, { booking_url: '' })).status, 200);
+  assert.strictEqual(row(m).booking_url, null);
 });
 
 test('bad input is rejected; blanks become null', async function () {
