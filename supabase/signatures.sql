@@ -25,3 +25,7 @@ alter table public.signature_staff enable row level security;
 
 -- optional Microsoft "Bookings with me" link, shown as "Book time to meet with me"
 alter table public.signature_staff add column if not exists booking_url text check (length(booking_url) <= 400);
+
+-- the person's own list of numbers, [{"type":"Mobile","number":"…"}], once they change it on
+-- signature.html; null means main line, phone, mobile, fax
+alter table public.signature_staff add column if not exists numbers jsonb;
