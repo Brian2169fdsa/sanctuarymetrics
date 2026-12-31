@@ -23,6 +23,7 @@
    - the reports need Reports access (or admin)
    - the cost-cutting pages need Cost management access (or admin)
    - everything else is for all staff
+   - pages an admin has hidden from one person (app_users.hidden_pages)
    Someone opening a page they can't use lands on home.html, which shows
    what they can open.                                                       */
 
@@ -44,6 +45,9 @@ function emailList(name, dflt) {
 const REPORT_PAGES = new Set(['/', '/index.html', '/compare.html', '/twoweeks.html', '/biziq.html', '/sanctuaryci.html', '/fundraising.html', '/donors.html', '/pal-email.html', '/pal-email']);
 const COST_PAGES = new Set(['/costs.html', '/google.html', '/microsoft.html', '/microsoft-analytics.html',
   '/microsoft-savings.html', '/email.html', '/groups.html', '/teams.html', '/sharepoint.html']);
+
+/* what someone without an account yet would start without (lib/auth.js DEFAULT_HIDDEN) */
+const DEFAULT_HIDDEN = ['index', 'compare', 'twoweeks', 'biziq', 'projects', 'salesforce', 'offboarding', 'sanctuaryci', 'fundraising', 'pal-email', 'cpao-admin'];
 
 export const config = { matcher: '/((?!api/).*)' };
 
@@ -72,7 +76,9 @@ async function account(request) {
   const base = process.env.SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/app_sessions?token_hash=eq.' + (await sha256(token)) +
     '&expires_at=gt.' + encodeURIComponent(new Date().toISOString()) + '&select=user:app_users(';
   const get = (cols) => fetch(base + cols + ')', { headers: { apikey: key, Authorization: 'Bearer ' + key } });
-  let r = await get('disabled,role,email,access_reports,access_costs');
+  let r = await get('disabled,role,email,access_reports,access_costs,hidden_pages');
+  /* hidden_pages (supabase/hidden-pages.sql) or the access columns may not be there yet */
+  if (r.status === 400) { r = await get('disabled,role,email,access_reports,access_costs'); }
   if (r.status === 400) { r = await get('disabled,role,email'); }
   if (!r.ok) { return null; }
   const rows = await r.json();
@@ -82,17 +88,25 @@ async function account(request) {
   const as = cookie(request, 'sm_view_as').trim().toLowerCase();
   const master = (process.env.ADMIN_EMAILS || 'breinhart@sanctuaryrecoverycenters.com').split(',').map((x) => x.trim().toLowerCase());
   if (as && u.role === 'admin' && master.indexOf(String(u.email || '').toLowerCase()) >= 0 && as.length <= 200) {
-    const t = await fetch(process.env.SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/app_users?email=eq.' + encodeURIComponent(as) +
-      '&select=disabled,role,email,access_reports,access_costs', { headers: { apikey: key, Authorization: 'Bearer ' + key } })
+    const person = (cols) => fetch(process.env.SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/app_users?email=eq.' + encodeURIComponent(as) +
+      '&select=' + cols, { headers: { apikey: key, Authorization: 'Bearer ' + key } });
+    const t = await person('disabled,role,email,access_reports,access_costs,hidden_pages')
+      .then((x) => (x.status === 400 ? person('disabled,role,email,access_reports,access_costs') : x))
       .then((x) => (x.ok ? x.json() : null)).catch(() => null);
     /* no account yet: the pages a standard staff account gets */
-    if (t && t[0] && !t[0].disabled) { u = t[0]; } else if (t && !t[0]) { u = { role: 'member', email: as, access_reports: true, access_costs: false }; }
+    if (t && t[0] && !t[0].disabled) { u = t[0]; } else if (t && !t[0]) { u = { role: 'member', email: as, access_reports: false, access_costs: false, hidden_pages: DEFAULT_HIDDEN }; }
   }
   const admin = u.role === 'admin';
   const email = String(u.email || '').toLowerCase();
   const limited = !admin && emailList('CPAO_MANAGERS', 'blee@sanctuaryrecoverycenters.com').indexOf(email) >= 0 &&
     emailList('CPAO_ADMINS', 'joe@sanctuaryrecoverycenters.com,kaycock@sanctuaryrecoverycenters.com,efischer@sanctuaryrecoverycenters.com').indexOf(email) < 0;
-  return { admin: admin, limited: limited, reports: !limited && (admin || u.access_reports !== false), costs: !limited && (admin || u.access_costs === true) };
+  return { admin: admin, limited: limited, hidden: admin || !Array.isArray(u.hidden_pages) ? [] : u.hidden_pages, reports: !limited && (admin || u.access_reports !== false), costs: !limited && (admin || u.access_costs === true) };
+}
+
+/* the page name hidden_pages uses; the donor pages go with SCI Fundraising, the letters with HEAplus */
+function pageKey(path) {
+  const p = path.replace(/^\/+|\.html$/g, '') || 'index';
+  return p === 'donors' ? 'fundraising' : p === 'cpao-mail' ? 'cpao-admin' : p;
 }
 
 export default async function middleware(request) {
@@ -109,7 +123,7 @@ export default async function middleware(request) {
     /* Supabase didn't answer — fall through to the sign-in page, which says so */
   }
   if (who) {
-    if ((REPORT_PAGES.has(path) && !who.reports) || (COST_PAGES.has(path) && !who.costs) || (ADMIN_PAGES.has(path) && !who.admin) ||
+    if ((REPORT_PAGES.has(path) && !who.reports) || (COST_PAGES.has(path) && !who.costs) || (ADMIN_PAGES.has(path) && !who.admin) || who.hidden.indexOf(pageKey(path)) >= 0 ||
         (who.limited && !MANAGER_PAGES.has(path) && !PRIVATE_IMAGES.test(path))) {
       const home = new URL('/home.html', request.url);
       if (path !== '/') { home.searchParams.set('denied', path.replace(/^\/+/, '')); }
