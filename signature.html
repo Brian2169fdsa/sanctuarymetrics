@@ -44,8 +44,8 @@
 <script src="account.js"></script>
 <script>
 /* ── Email signature ───────────────────────────────────────────────────────
-   Pick a name, see the signature exactly as it goes out, change the fields,
-   submit. The server (lib/signature-page.js, at /api/auth?signature=…) makes
+   See your signature exactly as it goes out, change the fields, submit.
+   Admins can also pick anyone from a searchable list. The server (lib/signature-page.js, at /api/auth?signature=…) makes
    every piece of HTML with lib/signature-html.js — the same code the Outlook
    add-in uses — so this page never builds a signature itself, and staff can
    only edit fields, never the design. The server also decides who may save:
@@ -95,18 +95,30 @@ function loaded() {
 }
 function changed() { return JSON.stringify(values()) !== JSON.stringify(loaded()); }
 
-function picker() {
-  var opts = S.staff.map(function (p) {
+/* admins only: search everyone. The list is rebuilt as you type, because
+   Safari ignores hidden <option>s. */
+function matches(t) {
+  var words = String(t || '').toLowerCase().split(/\s+/).filter(Boolean);
+  return S.staff.filter(function (p) {
+    var hay = (p.name + ' ' + p.mailbox.split('@')[0]).toLowerCase();
+    return words.every(function (w) { return hay.indexOf(w) >= 0; });
+  });
+}
+function options(list) {
+  return '<option value="">' + (list.length ? 'Choose a name (' + list.length + ')…' : 'No one by that name') + '</option>' + list.map(function (p) {
     return '<option value="' + h(p.mailbox) + '"' + (p.mailbox === S.sel ? ' selected' : '') + '>' + h(p.name) + '</option>';
   }).join('');
-  return '<div class="sg-pick">' +
-    '<div class="sg-f"><label class="sg-l" for="sg-q">Search</label>' +
+}
+function picker() {
+  return (S.admin ? '<div class="sg-pick">' +
+    '<div class="sg-f"><label class="sg-l" for="sg-q">Search everyone</label>' +
       '<input type="search" id="sg-q" placeholder="Type a name" autocomplete="off"></div>' +
     '<div class="sg-f"><label class="sg-l" for="sg-who">Name</label>' +
-      '<select id="sg-who"><option value="">Choose a name…</option>' + opts + '</select></div>' +
-  '</div>' +
-  (S.me || S.listError ? '' : '<div class="warn" style="margin-top:14px">' + (S.viewingAs ? h(S.viewingAs) + ' isn\'t' : 'You aren\'t') +
-    ' on the signature list yet. Contact Brian Reinhart to be added.</div>');
+      '<select id="sg-who">' + options(S.staff) + '</select></div>' +
+  '</div>' : '') +
+  (S.me || S.listError || S.me === undefined ? '' : '<div class="warn" style="margin-top:14px">' + (S.viewingAs ? h(S.viewingAs) + ' isn\'t' : 'You aren\'t') +
+    ' on the signature list yet. Contact Brian Reinhart to be added.</div>') +
+  (S.listError ? '<div class="warn" style="margin-top:14px">' + h(S.listError) + '</div>' : '');
 }
 
 function editor() {
@@ -125,7 +137,7 @@ function editor() {
   '</div>';
   return '<section><div class="eyebrow">' + h(s.name) + '</div>' +
     '<div class="sg-panes">' +
-      '<div class="sg-pane"><h3>Your signature now</h3>' + frame('sg-now', 'The signature as it goes out now') +
+      '<div class="sg-pane"><h3>' + (s.mailbox === S.me ? 'Your signature now' : 'Signature now') + '</h3>' + frame('sg-now', 'The signature as it goes out now') +
         '<p class="sg-note">' + (s.updated_by_name ? 'Last changed by ' + h(s.updated_by_name) + (s.updated_at ? ', ' + h(SM.ago(s.updated_at)) : '') + '.' : '') +
         (s.active ? '' : ' Turned off: Outlook leaves this person\'s emails alone.') + '</p></div>' +
       '<div class="sg-pane"><h3>Preview</h3>' + frame('sg-pre', 'Preview of the signature with your changes') +
@@ -172,8 +184,8 @@ function render() {
     '<section><div class="eyebrow">Email</div><h2 style="font-size:26px;margin:6px 0 0">Your email signature</h2>' +
       '<p class="lead" style="margin-bottom:0">Outlook adds this signature to every new email, reply and forward. Keep your details right here and everyone\'s signature stays in the same format.</p>' +
       '<h3 style="margin:18px 0 0">How to use this page</h3>' +
-      '<ol class="sg-steps"><li><b>Pick your name</b> from the list. It\'s already picked if you\'re on it.</li>' +
-        '<li><b>Check your signature</b> as it goes out now.</li>' +
+      '<ol class="sg-steps">' + (S.admin ? '<li><b>Pick a name.</b> Yours is already picked. As an admin you can see and change everyone\'s.</li>' : '') +
+        '<li><b>Check ' + (S.admin ? 'the' : 'your') + ' signature</b> as it goes out now.</li>' +
         '<li><b>Make changes</b> to your name, credentials, job title or phone numbers. The preview updates as you type.</li>' +
         '<li><b>Submit.</b> Your next new email uses the new signature.</li></ol>' +
       (S.viewingAs ? '<div class="warn" style="margin-top:14px">You\'re viewing as ' + h(S.viewingAs) + '. Any change you submit is saved under your own name.</div>' : '') +
@@ -201,10 +213,13 @@ function wirePicker() {
   if (who) { who.onchange = function () { choose(who.value); }; }
   if (q) {
     q.oninput = function () {
-      var t = q.value.trim().toLowerCase();
-      [].forEach.call(who.options, function (o, i) { if (i) { o.hidden = !!t && o.textContent.toLowerCase().indexOf(t) < 0; } });
-      var hits = [].filter.call(who.options, function (o, i) { return i && !o.hidden; });
-      if (hits.length === 1 && who.value !== hits[0].value) { who.value = hits[0].value; choose(hits[0].value); }
+      var hits = matches(q.value);
+      who.innerHTML = options(hits);
+      if (q.value.trim() && hits.length === 1 && S.sel !== hits[0].mailbox) { choose(hits[0].mailbox); }
+    };
+    q.onkeydown = function (e) {
+      var hits = matches(q.value);
+      if (e.key === 'Enter' && q.value.trim() && hits.length) { choose(hits[0].mailbox); }
     };
   }
 }
@@ -273,7 +288,7 @@ function submit() {
   clearTimeout(timer);
   SM.api('POST', API + 'save', { mailbox: S.sel, fields: values(), updated_at: S.sig.updated_at }).then(function (j) {
     S.sig = j.signature; S.previewHtml = null; S.error = '';
-    S.saved = 'Saved. Your next new email will use this signature.';
+    S.saved = S.sel === S.me ? 'Saved. Your next new email will use this signature.' : 'Saved. ' + S.sig.name + '\'s next new email will use this signature.';
     drawEditor(); loadChanges();
   }, function (e) {
     if (e.code === 'conflict') {
@@ -291,7 +306,10 @@ function choose(mailbox) {
   S.sel = mailbox || null; S.sig = null; S.saved = ''; S.error = ''; S.previewHtml = null;
   if (S.sel) { try { window.history.replaceState(null, '', '#' + encodeURIComponent(S.sel)); } catch (e) { /* not important */ } }
   var who = document.getElementById('sg-who');
-  if (who && who.value !== (S.sel || '')) { who.value = S.sel || ''; }
+  if (who) {
+    if (S.sel && ![].some.call(who.options, function (o) { return o.value === S.sel; })) { who.innerHTML = options(S.staff); }
+    who.value = S.sel || '';
+  }
   drawEditor();
   if (!S.sel) { return; }
   var want = S.sel;
@@ -327,8 +345,7 @@ SM.ready.then(function (u) {
     if (pre) { choose(pre); }
     loadChanges();
   }, function (e) {
-    S.staff = []; S.me = null; S.listError = true; render();
-    var p = document.querySelector('.sg-pick'); if (p) { p.insertAdjacentHTML('afterend', '<div class="warn" style="margin-top:14px">' + h(e.message) + '</div>'); }
+    S.staff = []; S.me = null; S.listError = e.message; render();
   });
 });
 </script>

@@ -36,15 +36,43 @@ const xml = `<?xml version="1.0" encoding="UTF-8"?>
           <Runtimes>
             <Runtime resid="Page.Url"><Override type="javascript" resid="Js.Url"/></Runtime>
           </Runtimes>
-          <DesktopFormFactor>${launch}</DesktopFormFactor>
+          <DesktopFormFactor>
+            <FunctionFile resid="Page.Url"/>
+            <ExtensionPoint xsi:type="MessageComposeCommandSurface">
+              <OfficeTab id="TabDefault">
+                <Group id="sigGroup">
+                  <Label resid="Group.Label"/>
+                  <Control xsi:type="Button" id="sigButton">
+                    <Label resid="Button.Label"/>
+                    <Supertip><Title resid="Button.Label"/><Description resid="Button.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="Icon.16"/><bt:Image size="32" resid="Icon.32"/><bt:Image size="80" resid="Icon.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>onNewMessageComposeHandler</FunctionName></Action>
+                  </Control>
+                </Group>
+              </OfficeTab>
+            </ExtensionPoint>
+            ${launch}
+          </DesktopFormFactor>
           <MobileFormFactor>${launch}</MobileFormFactor>
         </Host>
       </Hosts>
       <Resources>
+        <bt:Images>
+          <bt:Image id="Icon.16" DefaultValue="${site}/outlook/icon-64.png"/>
+          <bt:Image id="Icon.32" DefaultValue="${site}/outlook/icon-64.png"/>
+          <bt:Image id="Icon.80" DefaultValue="${site}/outlook/icon-128.png"/>
+        </bt:Images>
         <bt:Urls>
           <bt:Url id="Page.Url" DefaultValue="${base}/launchevent.html"/>
           <bt:Url id="Js.Url" DefaultValue="${base}/launchevent.js"/>
         </bt:Urls>
+        <bt:ShortStrings>
+          <bt:String id="Group.Label" DefaultValue="Sanctuary"/>
+          <bt:String id="Button.Label" DefaultValue="Company signature"/>
+        </bt:ShortStrings>
+        <bt:LongStrings>
+          <bt:String id="Button.Tip" DefaultValue="Puts the company signature in this email if it isn't there already."/>
+        </bt:LongStrings>
       </Resources>
     </VersionOverrides>
   </VersionOverrides>

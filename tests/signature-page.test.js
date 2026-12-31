@@ -102,15 +102,26 @@ test('signed out gets nothing', async function () {
   assert.strictEqual((await call(null, 'GET', 'list')).status, 401);
 });
 
-test('staff can view anyone but can\'t edit someone else', async function () {
+test('staff see only themselves; admins see everyone', async function () {
   reset();
-  const g = await call(STAFF, 'GET', 'get&mailbox=' + encodeURIComponent('rsample@sanctuaryrecoverycenters.com'));
-  assert.strictEqual(g.status, 200);
-  assert.strictEqual(g.body.signature.can_edit, false);
-  assert.match(g.body.signature.html, /Riley Sample, LCSW/);
-  const r = await save(STAFF, 'rsample@sanctuaryrecoverycenters.com', { title: 'Director' });
+  assert.deepStrictEqual((await call(STAFF, 'GET', 'list')).body.staff.map(function (p) { return p.mailbox; }), ['jexample@sanctuaryrc.com']);
+  assert.deepStrictEqual((await call(Object.assign({}, STAFF, { email: 'jexample@gmail.com' }), 'GET', 'list')).body.staff, []);
+  const a = (await call(ADMIN, 'GET', 'list')).body;
+  assert.strictEqual(a.admin, true);
+  assert.ok(a.staff.length > 1);
+  assert.strictEqual((await call(ADMIN, 'GET', 'get&mailbox=' + encodeURIComponent('rsample@sanctuaryrecoverycenters.com'))).body.signature.can_edit, true);
+});
+
+test('staff can\'t open, preview or change someone else\'s', async function () {
+  reset();
+  const other = 'rsample@sanctuaryrecoverycenters.com';
+  const g = await call(STAFF, 'GET', 'get&mailbox=' + encodeURIComponent(other));
+  assert.strictEqual(g.status, 403);
+  assert.ok(!JSON.stringify(g.body).includes('Riley'));
+  assert.strictEqual((await call(STAFF, 'POST', 'preview', { mailbox: other, fields: { name: 'X' } })).status, 403);
+  const r = await save(STAFF, other, { title: 'Director' });
   assert.strictEqual(r.status, 403);
-  assert.strictEqual(row('rsample@sanctuaryrecoverycenters.com').title, 'Therapist');
+  assert.strictEqual(row(other).title, 'Therapist');
   assert.strictEqual(db.signature_changes.length, 0);
 });
 
@@ -142,6 +153,8 @@ test('"View as": changes are recorded under the real signed-in admin', async fun
   const l = await call(ADMIN, 'GET', 'list', null, { shown: shown });
   assert.strictEqual(l.body.me, 'jexample@sanctuaryrc.com');
   assert.strictEqual(l.body.viewing_as, 'Jordan Example');
+  assert.strictEqual(l.body.admin, false);
+  assert.strictEqual(l.body.staff.length, 1);
   const r = await save(ADMIN, 'jexample@sanctuaryrc.com', { title: 'Lead' });
   assert.strictEqual(r.status, 200);
   assert.strictEqual(db.signature_changes[0].changed_by_name, 'Avery Admin');
