@@ -14,6 +14,7 @@ create table if not exists public.signature_staff (
   title            text check (length(title) <= 120),
   phone            text check (length(phone) <= 40),
   mobile           text check (length(mobile) <= 40),
+  mobile_first     boolean not null default false,  -- list the mobile above the phone
   email_shown      text not null check (length(email_shown) <= 200),
   active           boolean not null default true,   -- false: the add-in leaves their emails alone
   updated_by_name  text,
