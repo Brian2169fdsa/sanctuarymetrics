@@ -13,8 +13,8 @@ replacing any signature they had saved. Staff do nothing.
   Exchange rule adds the signature after sending. Keep those rules on. They skip
   emails that already contain "42 CFR Part 2" or "True Healing", so don't
   remove those words from the design.
-- **Booking link:** put someone's Microsoft "Bookings with me" address in
-  `booking_url` on their row to add "Book time to meet with me".
+- **Booking link:** a Microsoft "Bookings with me" address adds "Book time to
+  meet with me". People set their own on the signature page (`booking_url`).
 - **Leave someone out:** set `active` to false on their row.
 
 ## Setup
@@ -40,7 +40,7 @@ on Home.
   over everyone. Anyone not on the list is told to contact Brian Reinhart.
 - "Your signature now" shows the real signature, exactly as it goes out, in a
   sandboxed frame. The preview updates as they type.
-- They edit fields: name, credentials, job title, phone and mobile. The email
+- They edit fields: name, credentials, job title, phone, mobile and booking link. The email
   is read-only. Nobody edits HTML. The server builds every signature with
   `lib/signature-html.js`, so everyone keeps the same format.
 - Staff can see and change only their own, matched on the part of the email
