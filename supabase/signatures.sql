@@ -22,3 +22,6 @@ create table if not exists public.signature_staff (
   updated_at       timestamptz not null default now()
 );
 alter table public.signature_staff enable row level security;
+
+-- optional Microsoft "Bookings with me" link, shown as "Book time to meet with me"
+alter table public.signature_staff add column if not exists booking_url text check (length(booking_url) <= 400);

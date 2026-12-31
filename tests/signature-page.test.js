@@ -50,7 +50,7 @@ global.fetch = async function (url, opts) {
   if (method === 'GET') {
     const sel = u.searchParams.get('select');
     return json(200, filter(rows, qs).map(function (r) {
-      if (!sel) { return r; }
+      if (!sel || sel === '*') { return r; }
       const o = {}; sel.split(',').forEach(function (c) { o[c] = r[c]; }); return o;
     }));
   }

@@ -28,6 +28,12 @@ test('escapes what people type', function () {
   const h = S.html(Object.assign({}, P, { title: '<script>x</script>"&' }));
   assert.ok(!h.includes('<script>')); assert.match(h, /&lt;script&gt;x&lt;\/script&gt;&quot;&amp;/);
 });
+test('a booking link shows only when it is a Microsoft booking page', function () {
+  const ok = 'https://outlook.office.com/bookwithme/user/abc@sanctuaryrecoverycenters.com?anonymous&ep=x';
+  assert.match(S.html(Object.assign({}, P, { booking_url: ok })), /anonymous&amp;ep=x"[^>]*>Book time to meet with me/);
+  [null, 'https://evil.test/bookwithme/user/a', 'javascript:alert(1)', ok + '"onclick="x'].forEach(function (u) {
+    assert.ok(!S.html(Object.assign({}, P, { booking_url: u })).includes('Book time')); });
+});
 test('wrong or missing key gets nothing', async function () {
   assert.strictEqual((await lookup('a@sanctuaryrc.com', 'nope')).status, 404);
   assert.strictEqual((await call('GET', '/api/auth?outlook=js')).status, 404);

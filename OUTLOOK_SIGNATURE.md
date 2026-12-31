@@ -13,6 +13,8 @@ replacing any signature they had saved. Staff do nothing.
   Exchange rule adds the signature after sending. Keep those rules on. They skip
   emails that already contain "42 CFR Part 2" or "True Healing", so don't
   remove those words from the design.
+- **Booking link:** put someone's Microsoft "Bookings with me" address in
+  `booking_url` on their row to add "Book time to meet with me".
 - **Leave someone out:** set `active` to false on their row.
 
 ## Setup
