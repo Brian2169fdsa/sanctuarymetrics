@@ -34,16 +34,15 @@ key stops working as soon as the site redeploys.
 Staff keep their own details right: **Email signature** in the site menu and
 on Home.
 
-- Pick a name. The signed-in person is picked already, and anyone not on the
-  list is told to contact Brian Reinhart.
+- It opens on the signed-in person's own signature. Admins also get a search
+  over everyone. Anyone not on the list is told to contact Brian Reinhart.
 - "Your signature now" shows the real signature, exactly as it goes out, in a
   sandboxed frame. The preview updates as they type.
 - They edit fields: name, credentials, job title, phone and mobile. The email
   is read-only. Nobody edits HTML. The server builds every signature with
   `lib/signature-html.js`, so everyone keeps the same format.
-- Anyone signed in can look at anyone's signature. Staff can change only their
-  own, matched on the part of the email before the @ on either company domain.
-  Admins can change anyone's. The server enforces this. During "View as",
+- Staff can see and change only their own, matched on the part of the email
+  before the @ on either company domain. Admins can see and change anyone's. The server enforces this. During "View as",
   changes are saved under the real signed-in admin.
 - A save updates `signature_staff`, including `updated_by_name` and
   `updated_at`, so the person's next new email in Outlook uses it. If someone
