@@ -1,5 +1,8 @@
 {
   "functions": {
+    "api/auth.js": {
+      "includeFiles": "lib/outlook-launchevent.js"
+    },
     "api/social.js": {
       "maxDuration": 60
     },
@@ -33,6 +36,18 @@
     {
       "source": "/api/donors",
       "destination": "/api/projects?store=donors"
+    },
+    {
+      "source": "/outlook/:key/launchevent.js",
+      "destination": "/api/auth?outlook=js&k=:key"
+    },
+    {
+      "source": "/outlook/:key/launchevent.html",
+      "destination": "/api/auth?outlook=html&k=:key"
+    },
+    {
+      "source": "/outlook/:key/lookup",
+      "destination": "/api/auth?outlook=lookup&k=:key"
     }
   ]
 }

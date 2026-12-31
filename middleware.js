@@ -15,6 +15,8 @@
      account and opens it with an access code instead
    - /api/*: each function checks access itself, and sanctuaryci.org posts
      analytics to /api/collect
+   - /outlook/<key>/…: the Outlook signature add-in, which checks its own key
+     (lib/signatures.js) because Outlook has no site session
    - images, fonts, scripts and styles, so login.html can draw itself
 
    Then by access level (the same rules as access() in lib/auth.js):
@@ -26,6 +28,7 @@
 
 const SOURCE_DIRS = /^\/(lib|tools|tests|automations|supabase|pipeline|node_modules)\//i;
 const OPEN_PAGES = new Set(['/login.html', '/account.html', '/cpao-apply.html']);
+const OUTLOOK_ADDIN = /^\/outlook\/[A-Za-z0-9]{32,}\/(?:launchevent\.(?:js|html)|lookup)$/;
 const ASSET = /\.(?:png|jpe?g|gif|svg|webp|ico|woff2?|ttf|css|js|map|txt)$/i;
 
 const ADMIN_PAGES = new Set([]);
@@ -96,7 +99,7 @@ export default async function middleware(request) {
   const path = new URL(request.url).pathname;
   /* server code, tests, tooling and SQL are never needed by a page: don't serve them */
   if (SOURCE_DIRS.test(path)) { return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } }); }
-  if (OPEN_PAGES.has(path) || (ASSET.test(path) && !PRIVATE_IMAGES.test(path))) { return; }
+  if (OPEN_PAGES.has(path) || OUTLOOK_ADDIN.test(path) || (ASSET.test(path) && !PRIVATE_IMAGES.test(path))) { return; }
   /* accounts not set up on this deployment: nobody could sign in, so don't lock the site */
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) { return; }
   let who = null;
