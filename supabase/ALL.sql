@@ -1,7 +1,7 @@
 -- ============================================================================
 -- Sanctuary metrics: every table and function in one paste.
 -- Supabase → SQL Editor → New query → paste all of this → Run. Safe to re-run.
--- Built from supabase/accounts, site-analytics, cost-cutting, google-cutover, presentations, social, print-orders, cpao, pal-email, fundraising, donors, projects-priority and project-updates .sql.
+-- Built from supabase/accounts, site-analytics, cost-cutting, google-cutover, presentations, social, print-orders, cpao, pal-email, fundraising, donors, projects-priority, project-updates, signatures and signature-changes .sql.
 -- ============================================================================
 
 
@@ -938,6 +938,64 @@ begin
       add column if not exists updates jsonb not null default '[]'::jsonb;
   end if;
 end $$;
+
+
+-- ────────────────────────────── signatures.sql ──────────────────────────────
+-- ============================================================================
+-- Email signatures for the Outlook add-in (OUTLOOK_SIGNATURE.md). Run once in
+-- Supabase → SQL Editor. Safe to re-run.
+--
+-- One row per mailbox. Staff details are added separately and never go in the
+-- repo. Row level security is on with no policies: only the site's server
+-- function can read or write.
+-- ============================================================================
+
+create table if not exists public.signature_staff (
+  mailbox          text primary key check (mailbox = lower(mailbox) and length(mailbox) <= 200),
+  name             text not null check (length(name) between 1 and 80),
+  credentials      text check (length(credentials) <= 120),
+  title            text check (length(title) <= 120),
+  phone            text check (length(phone) <= 40),
+  mobile           text check (length(mobile) <= 40),
+  mobile_first     boolean not null default false,  -- list the mobile above the phone
+  email_shown      text not null check (length(email_shown) <= 200),
+  active           boolean not null default true,   -- false: the add-in leaves their emails alone
+  updated_by_name  text,
+  created_at       timestamptz not null default now(),
+  updated_at       timestamptz not null default now()
+);
+alter table public.signature_staff enable row level security;
+
+
+-- ────────────────────────────── signature-changes.sql ──────────────────────────────
+-- ============================================================================
+-- History for the self-service signature page (signature.html). Run once in
+-- Supabase → SQL Editor, after signatures.sql. Safe to re-run.
+--
+-- One row per saved change to public.signature_staff: the old and new values
+-- of the fields that changed, who changed them and when. The page writes the
+-- history row first and only then saves the change, so every change is here.
+-- Admins can undo a change from the page; that is recorded as a change too.
+-- Row level security is on with no policies: only the site's server
+-- function can read or write.
+-- ============================================================================
+
+create table if not exists public.signature_changes (
+  id                uuid primary key default gen_random_uuid(),
+  mailbox           text not null check (length(mailbox) <= 200),
+  old_values        jsonb not null default '{}'::jsonb,
+  new_values        jsonb not null default '{}'::jsonb,
+  kind              text not null default 'edit' check (kind in ('edit', 'undo')),
+  undo_of           uuid references public.signature_changes (id) on delete set null,
+  undone_at         timestamptz,                         -- set when an admin undoes this change
+  changed_by_id     uuid references public.app_users (id) on delete set null,
+  changed_by_name   text,
+  changed_by_email  text,
+  changed_at        timestamptz not null default now()
+);
+create index if not exists signature_changes_recent  on public.signature_changes (changed_at desc);
+create index if not exists signature_changes_mailbox on public.signature_changes (mailbox, changed_at desc);
+alter table public.signature_changes enable row level security;
 
 
 notify pgrst, 'reload schema';

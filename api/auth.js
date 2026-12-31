@@ -40,10 +40,13 @@ function patchUser(id, fields) {
 
 const people = require('../lib/people');
 const signatures = require('../lib/signatures');
+const signaturePage = require('../lib/signature-page');
 
 module.exports = async function handler(req, res) {
   /* the Outlook signature add-in (lib/signatures.js) */
   if (new URL(req.url, 'http://x').searchParams.get('outlook')) { return signatures(req, res); }
+  /* the self-service signature page, signature.html (lib/signature-page.js) */
+  if (new URL(req.url, 'http://x').searchParams.get('signature')) { return signaturePage(req, res); }
   /* People admin lives here too (lib/people.js), to stay within 12 functions */
   if (new URL(req.url, 'http://x').searchParams.get('people')) { return people(req, res); }
   const missing = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'].filter(function (k) { return !process.env[k]; });
