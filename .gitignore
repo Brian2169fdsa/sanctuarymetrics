@@ -34,3 +34,6 @@ google_users*.csv
 *donor*.tsv
 *Donor*.csv
 *supporter*.csv
+
+# staff signature details: they live in Supabase, never in the repo
+signature_staff_seed*.sql
