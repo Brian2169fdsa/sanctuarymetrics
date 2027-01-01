@@ -96,8 +96,8 @@ body.pdragging{cursor:grabbing;user-select:none}
 .hfam .hbody p{margin:8px 0}
 .plead-up{font-size:12.5px;line-height:1.45;min-width:180px;max-width:320px;overflow-wrap:anywhere}
 .plead-up .when{color:var(--muted)}
-#pvendor{border:0;padding:0;border-radius:16px;width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 24px 60px rgba(22,38,59,.28)}
-#pvendor::backdrop{background:rgba(22,38,59,.42)}
+#pmerge,#pvendor{border:0;padding:0;border-radius:16px;width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 24px 60px rgba(22,38,59,.28)}
+#pmerge::backdrop,#pvendor::backdrop{background:rgba(22,38,59,.42)}
 .vfilter{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0;font-size:13px;color:var(--muted)}
 .vfilter select,.vstat{font:inherit;font-size:13px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:36px}
 .vfilter .vall{display:flex;align-items:center;gap:8px;cursor:pointer}.vfilter .vall input{width:18px;height:18px}
@@ -610,6 +610,7 @@ function openModal(ref, newKind, focusUpdate) {
       '<div class="pm-err" id="pm-err" role="alert" hidden></div>' +
       '<div class="pm-foot">' +
         '<div>' + (ref && !seed ? '<button type="button" class="btn ghost" id="pm-del">Remove ' + K.one + '</button> ' : '') +
+          (ref && !seed && !STAFF ? '<button type="button" class="btn ghost" id="pm-merge">Merge into…</button> ' : '') +
           (ref ? (isCancelled(it.status)
             ? '<button type="button" class="btn ghost" id="pm-reopen">Reopen ' + K.one + '</button>'
             : '<button type="button" class="btn ghost" id="pm-cancelproj">Cancel ' + K.one + '</button>') : '') + '</div>' +
@@ -645,6 +646,8 @@ function openModal(ref, newKind, focusUpdate) {
       modalWork(saveFields(ref, { status: it.seed && !it.prevStatus ? null : back }));
     });
   }
+  var mg = document.getElementById('pm-merge');
+  if (mg) { mg.addEventListener('click', function () { closeModal(); openMerge(ref); }); }
   var del = document.getElementById('pm-del');
   if (del) {
     del.addEventListener('click', function () {
@@ -967,7 +970,8 @@ function leadRow(it) {
     '<td style="white-space:nowrap"><button type="button" class="btn ghost pedit" data-upd="' + ref + '"' + dis + '>+ Update</button> ' +
       '<button type="button" class="btn ghost pedit" data-edit="' + ref + '"' + dis + '>Edit</button> ' +
       (leadInTracker(it) ? '<span class="tag hi" title="A copy of this request is in the tracker above">In tracker</span> '
-        : '<button type="button" class="btn ghost pedit" data-leadadd="' + ref + '"' + dis + ' title="Copy this request into the tracker above. It also stays here.">Add to tracker</button> ') +
+        : '<button type="button" class="btn ghost pedit" data-leadadd="' + ref + '"' + dis + ' title="Copy this request into the tracker above. It also stays here.">Add to tracker</button> ' +
+          '<button type="button" class="btn ghost pedit" data-merge="' + ref + '"' + dis + ' title="Fold this request into a project that is already tracked">Merge into…</button> ') +
       '<button type="button" class="btn ghost pedit pdel" data-leaddel="' + ref + '"' + dis + '>Delete</button></td></tr>';
 }
 /* copy a leadership request into the tracker above; the request itself stays in this section */
@@ -975,7 +979,10 @@ function leadParts(it) { var p = it.title.split(' · '), num = p.length > 1 ? p.
 function leadFrom(it) { var n = leadParts(it).num; return 'From leadership request' + (n ? ' ' + n : ''); }
 function leadInTracker(it) {
   var p = leadParts(it), from = leadFrom(it);
-  return customItems('project').some(function (x) { return (p.num && x.source === from) || x.title.toLowerCase() === p.title.toLowerCase(); });
+  if (customItems('project').some(function (x) { return (p.num && x.source === from) || x.title.toLowerCase() === p.title.toLowerCase(); })) { return true; }
+  /* or it was merged into a tracked item (see openMerge) */
+  var mark = 'Merged in ' + it.title;
+  return importTargets().some(function (x) { return (x.updates || []).some(function (u) { return String(u.text).indexOf(mark) === 0; }); });
 }
 function addLeadToTracker(ref) {
   var it = itemByRef(ref);
@@ -987,6 +994,51 @@ function addLeadToTracker(ref) {
   BUSY = true; render();
   api('POST', '', body).then(load).then(function () { BUSY = false; render(); },
     function (e) { BUSY = false; render(); alert('Could not add it to the tracker: ' + e.message); });
+}
+/* ── merge one item into a project that is already tracked ────────────────
+   The target gets the item's details as updates: a first one naming what was
+   merged (status, who, notes), then the item's own latest updates. The
+   original is removed only when the box is ticked.                        */
+function openMerge(ref) {
+  var it = itemByRef(ref);
+  if (!it) { return; }
+  var lead = it.kind === 'lead', canRemove = !it.seed && !!it.id;
+  var cands = importTargets().filter(function (c) { return c.ref !== ref; })
+    .sort(function (a, b) { return a.title.toLowerCase() < b.title.toLowerCase() ? -1 : 1; });
+  var d = document.getElementById('pmerge');
+  if (!d) { d = document.createElement('dialog'); d.id = 'pmerge'; document.body.appendChild(d); }
+  d.innerHTML = '<form class="pm" id="pg-form" novalidate>' +
+    '<div class="pm-head"><h3>Merge into a tracked project</h3><button type="button" class="pm-x" id="pg-close" aria-label="Close">×</button></div>' +
+    '<p class="pm-sub" style="font-size:14px;color:var(--ink)"><b>' + esc(it.title) + '</b></p>' +
+    '<div class="pm-grid"><label class="pm-f pm-wide">Merge it into<select id="pg-target" required><option value="">— choose a project —</option>' +
+      cands.map(function (c) { return '<option value="' + esc(c.ref) + '">' + esc(c.title.slice(0, 90)) + ' · ' + esc(c.status) + '</option>'; }).join('') + '</select></label>' +
+      (canRemove ? '<label class="pm-check pm-wide"><input type="checkbox" id="pg-remove"' + (lead ? '' : ' checked') + '> Remove the original after merging' +
+        (lead ? ' (leave unticked to keep it under Leadership Requests)' : '') + '</label>' : '') + '</div>' +
+    '<p class="pm-sub">The project you choose keeps its own title, owner and status. It gains this item\'s status, notes and latest updates as dated updates, marked as merged in.</p>' +
+    '<p class="pm-sub" id="pg-msg" role="alert"></p>' +
+    '<div class="pm-foot"><div></div><div><button type="button" class="btn ghost" id="pg-cancel">Cancel</button><button type="submit" class="btn" id="pg-go">Merge</button></div></div></form>';
+  var close = function () { d.close(); };
+  document.getElementById('pg-close').onclick = close; document.getElementById('pg-cancel').onclick = close;
+  document.getElementById('pg-form').onsubmit = function (e) {
+    e.preventDefault();
+    var to = document.getElementById('pg-target').value, msg = document.getElementById('pg-msg'), go = document.getElementById('pg-go');
+    if (!to) { msg.textContent = 'Choose the project to merge it into.'; return; }
+    var rm = document.getElementById('pg-remove'), remove = !!(rm && rm.checked);
+    var texts = [{ text: ('Merged in ' + it.title + ' · status ' + (lead ? (LEAD_LABEL[it.status] || it.status) : it.status) +
+      (it.owner ? ' · ' + (lead ? 'asked by ' : 'owner ') + it.owner : '') + (it.due ? ' · due ' + it.due : '') + (it.notes ? '\n' + it.notes : '')).slice(0, 1000) }];
+    (it.updates || []).slice(-5).forEach(function (u) {
+      texts.push({ text: ('Merged in (' + String(u.at).slice(0, 10) + (u.by ? ', ' + u.by : '') + '): ' + u.text).slice(0, 1000), waiting_on: u.waiting_on || '' });
+    });
+    go.disabled = true; go.textContent = 'Merging…'; msg.textContent = '';
+    var chain = Promise.resolve();
+    texts.forEach(function (t) { chain = chain.then(function () { return sendUpdate(to, { add_update: t }); }); });
+    if (remove) { chain = chain.then(function () { return api('DELETE', '?id=' + encodeURIComponent(it.id)); }); }
+    chain.then(load).then(function () { close(); render(); }, function (e2) {
+      go.disabled = false; go.textContent = 'Merge';
+      msg.textContent = 'Could not finish the merge: ' + e2.message + ' Nothing was removed. Check the project before trying again, so an update is not added twice.';
+    });
+  };
+  if (typeof d.showModal === 'function') { d.showModal(); } else { d.setAttribute('open', ''); }
 }
 /* delete one leadership request straight from its row */
 function deleteLead(ref) {
@@ -1012,7 +1064,7 @@ function leadershipHtml(list) {
     '<div class="eyebrow">Leadership</div>' +
     '<h2 style="font-size:22px;margin:6px 0 0">Leadership Requests: what you asked for, and where it stands</h2>' +
     '<p class="lead">Every direct request from a leadership check-in, with its current status, the latest update and the next step. ' +
-      'Use <b>+ Update</b> as things move; mark one Complete in Edit and it drops to the completed list. <b>Add to tracker</b> copies one into the list above and keeps it here; <b>Delete</b> removes one that should not be here.</p>' +
+      'Use <b>+ Update</b> as things move; mark one Complete in Edit and it drops to the completed list. <b>Add to tracker</b> copies one into the list above and keeps it here; <b>Merge into…</b> folds one into a project already tracked; <b>Delete</b> removes one that should not be here.</p>' +
     '<div class="ptools"><div class="chips">' + order.filter(function (o) { return counts[o]; }).map(function (o) {
       return '<span class="c">' + counts[o] + ' ' + esc(o.toLowerCase()) + '</span>'; }).join('') + '<span class="c">' + list.length + ' total</span></div>' +
       '<button type="button" class="btn" data-new="lead"' + (BUSY ? ' disabled' : '') + '>+ New request</button></div>' +
@@ -1737,6 +1789,7 @@ function wire() {
   on('#pp-match', 'click', openPending);
   if (TR) { wireTracker(); wireVendors(); }
   on('[data-leadadd]', 'click', function () { addLeadToTracker(this.getAttribute('data-leadadd')); });
+  on('[data-merge]', 'click', function () { openMerge(this.getAttribute('data-merge')); });
   on('[data-leaddel]', 'click', function () { deleteLead(this.getAttribute('data-leaddel')); });
   on('[data-upd]', 'click', function () { openModal(this.getAttribute('data-upd'), null, true); });
   on('[data-new]', 'click', function () { openModal(null, this.getAttribute('data-new')); });
